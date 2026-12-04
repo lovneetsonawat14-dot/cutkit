@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 37, SPEC 12 (of 49)
+Totals: BUILT 37, SPEC 16, TESTED 1 (of 54)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -31,17 +31,21 @@ Totals: BUILT 37, SPEC 12 (of 49)
 | `dip-white` | Dip through white / bloom | picture | BUILT | out='white' / in_='white'; suck in with a reverse cymbal ending on the white | dark, intimate scenes |  |
 | `frost-dissolve` | Fogged-glass (noise-matte) dissolve | picture | BUILT | out='frost' (0.8 s) on outgoing, in_='frost' on incoming; matte from incoming first frame | anything not about temperature / glass / mist - it is a themed transition |  |
 | `glitch-rgb` | Glitch slices + RGB split | picture | BUILT | event (t, 'glitch', 1.0) - 4 frames | prestige/cinematic tone; reads as cheap unless the content is digital |  |
-| `zoom-through` | Zoom-through match transition | picture | SPEC | scale outgoing 1->4x into a dark/bright region while incoming scales 0.25->1x, radial blur, 6-8 frames | needs a matching dark/bright 'hole' in both shots |  |
+| `zoom-through` | Zoom-through match transition | picture | TESTED | transitions.zoom_through(out_frames, in_frames, direction=+1/-1) - zoom speed = drift + exponential ramp (x1.48/frame) into the cut, x0.75/frame decay out, 1-frame hold at the peak, blur pulse on the cut frame; incoming starts at 100% and keeps pushing (no mirrored edges). Rates defined at 60 fps. | cuts closer than ~0.25 s apart (the ramps overlap); framing ends ~1.3x tighter than the reference (open item); blur onset ~1 frame early |  |
 | `match-cut` | Shape / motion match cut | editorial | SPEC | find frames whose dominant shape/motion vector match (intel: edge-map + flow direction search), cut on the match | forced matches read as gimmick |  |
 | `freeze-cutout` | Freeze-frame cutout pop | picture | SPEC | freeze 6-10 frames, SAM/MediaPipe matte the subject, scale 1.08 + white outline + drop shadow, desaturate bg | more than once per edit |  |
 | `text-behind-subject` | Text behind the subject | text | SPEC | subject matte (SAM 2) per frame; composite caption between bg and subject | busy mattes (hair, smoke) - check edges at phone size |  |
-| `tracked-3d-text` | 3D camera-tracked captions | text | BUILT | kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6 | full planar/3D solve not built (only 2D motion follow) |  |
+| `tracked-3d-text` | 3D camera-tracked captions | text | BUILT | kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6 | measured in r09: caption motion follows the camera with r=0.78-0.96 and ~2x the average background shift (pinned to the foreground subject, not the frame) - our track_motion.py follows global motion only; add subject tracking |  |
 | `object-callout` | Object-tracked callout / HUD tag | text | SPEC | track a point (CSRT/CoTracker), draw leader line + label that follows | callouts that state the obvious |  |
 | `kinetic-stack` | Kinetic stacked 3D captions (gold hero word) | text | BUILT | kinetic_captions/ (HTML+GSAP -> PNG frames) + captions.overlay_png_frames | prestige/trailer tone |  |
-| `beat-grid` | Lock the edit to the track's beat grid | editorial | BUILT | timeline.BeatGrid(bpm, track_drop, drop_beat); cut on bt(n); intel beats for the grid | scene-led edits (Edit DNA: cut-on-beat at chance in 11/17 hits) - use it for Mode 3 only |  |
+| `beat-grid` | Lock the edit to the track's beat grid | editorial | BUILT | timeline.BeatGrid(bpm, track_drop, drop_beat); cut on bt(n); intel beats for the grid | only 4 of 13 refs lock cuts to the beat grid (Rayleigh p<0.02: r03, r05, r14, r01); the rest cut to story. When locked, cuts land EARLY: -19 to -119 ms (1-7 frames) before the beat - set a negative offset |  |
 | `continuous-score` | One continuous score with automation, jump to the next hit | sound | BUILT | Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds | when the track has no usable hits - pick another track |  |
 | `reverse-suck` | Reverse-cymbal suck into a cut | sound | BUILT | sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut | more than 3 per edit |  |
 | `muffle-slowmo` | Muffle the score in slow motion / underground | sound | BUILT | Mixer.muffle(env, 520) + gain env; heartbeat on top | dialogue-led moments |  |
+| `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis) | text | SPEC | word times from the vocal stem onsets (audio-separator UVR stem + librosa onsets), snap each word to its onset minus 0-1 frame; main words ~16-17% of frame height, connective words ~8-9%, the emphasis word back to ~18% in a second style/colour; build up 2-3 lines, then clear | busy frames where the text covers faces; long sentences (the build-up gets unreadable past ~5 words) |  |
+| `type-on-reveal` | Letter-by-letter type-on for the emphasis word | text | SPEC | reveal the word left to right over ~8 frames (0.32 s at 25 fps) while the rest of the line is already up | more than one per line |  |
+| `cut-on-motion` | Cut while the move is still accelerating (momentum across the cut) | editorial | SPEC | end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving | dialogue beats; reads as nervous if every cut does it |  |
+| `silence-punctuation` | Full music stops between lines (silence as punctuation) | sound | SPEC | drop the music bus 30+ dB for 0.2-2 s between VO lines or before a reveal; the next line/hit enters on clean silence | music-led edits where the groove is the hook |  |
 
 ## Make the payoff land
 
@@ -79,3 +83,4 @@ Totals: BUILT 37, SPEC 12 (of 49)
 | `stems-demucs` | Cleaner stem separation (Demucs htdemucs_ft) | sound | SPEC | separate VO/music/effects from trailers before cutting; compare against UVR MDX stems | cost only |  |
 | `qc-cut-strips` | Cut strips - 5 frames around every cut | qc | BUILT | qc.cut_strips(tl, video) - review every transition before delivery | n/a |  |
 | `qc-energy` | Energy / loudness / dead-air check | qc | BUILT | qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence | n/a |  |
+| `heavy-ease-moves` | Designed moves with a heavy ease-in-out | picture | SPEC | cubic-bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1) | footage camera moves (those are the camera's own motion, linear) |  |

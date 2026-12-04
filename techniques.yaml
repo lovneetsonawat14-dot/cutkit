@@ -13,442 +13,438 @@
 # fails    when NOT to use it (taste lives here, not in rules)
 
 - id: cold-open-stakes
-  name: "Open on the stakes, not the answer (in medias res)"
+  name: Open on the stakes, not the answer (in medias res)
   job: stop
   kind: editorial
   status: BUILT
-  how: "first shot = the highest-stakes *question* moment (Dune A1 worm breach); hold the resolution for the end"
-  fails: "opening on the payoff itself (MISS_01 Thor spoiled it in a caption at 0:01 - 26K vs 1.02M)"
-  source: "Dune v2 A1; Edit DNA hit/miss pairs"
-
+  how: first shot = the highest-stakes *question* moment (Dune A1 worm breach); hold the resolution for the end
+  fails: opening on the payoff itself (MISS_01 Thor spoiled it in a caption at 0:01 - 26K vs 1.02M)
+  source: Dune v2 A1; Edit DNA hit/miss pairs
 - id: motion-frame-zero
-  name: "Frame 0 is already moving"
+  name: Frame 0 is already moving
   job: stop
   kind: editorial
   status: BUILT
-  how: "no fade-in, no static establishing frame; start mid-action (speed 1.35x on A1)"
-  fails: "Mode 1 slow-burn scene edits, where a held still frame *is* the hook (Other Mommy)"
-  source: "Dune v2"
-
+  how: no fade-in, no static establishing frame; start mid-action (speed 1.35x on A1)
+  fails: Mode 1 slow-burn scene edits, where a held still frame *is* the hook (Other Mommy)
+  source: Dune v2
 - id: impact-open
-  name: "Impact on frame 0 (sub glide + boom + shake)"
+  name: Impact on frame 0 (sub glide + boom + shake)
   job: stop
   kind: sound
   status: BUILT
-  how: "Mixer.sine_glide(58,30,1.8,.55) at 0 + sfx('boom', peak_at=.42) + seg shake=[(t,16,.28)]"
-  fails: "quiet/emotional openings; repeating it more than twice per edit dulls it"
-  source: "Dune v2"
-
+  how: Mixer.sine_glide(58,30,1.8,.55) at 0 + sfx('boom', peak_at=.42) + seg shake=[(t,16,.28)]
+  fails: quiet/emotional openings; repeating it more than twice per edit dulls it
+  source: Dune v2
 - id: sound-leads-picture
-  name: "Sound leads picture by 2-6 frames"
+  name: Sound leads picture by 2-6 frames
   job: stop
   kind: sound
   status: BUILT
-  how: "place the hit/whoosh with peak_at so its transient lands before the cut (Mixer.sfx peak_at)"
-  fails: "dialogue cuts, where pre-lapped noise masks the first word"
-  source: "Dune v2 whip/punch cuts"
-
+  how: place the hit/whoosh with peak_at so its transient lands before the cut (Mixer.sfx peak_at)
+  fails: dialogue cuts, where pre-lapped noise masks the first word
+  source: Dune v2 whip/punch cuts
 - id: headline-band
-  name: "Kicker + headline band naming WHO / WHAT"
+  name: Kicker + headline band naming WHO / WHAT
   job: stop
   kind: text
   status: SPEC
-  how: "black band, kicker line + headline auto-fit <= 1000 px (Kitsch K1 v2; code to port into captions.py)"
-  fails: "cinematic edits where text on the first frame breaks the mood; never restate what the picture shows"
-  source: "Kitsch K1 v2 (32.9K winner pattern)"
-
+  how: black band, kicker line + headline auto-fit <= 1000 px (Kitsch K1 v2; code to port into captions.py)
+  fails: cinematic edits where text on the first frame breaks the mood; never restate what the picture shows
+  source: Kitsch K1 v2 (32.9K winner pattern)
 - id: hook-variants
-  name: "2-3 hook variants of the same edit"
+  name: 2-3 hook variants of the same edit
   job: stop
   kind: editorial
   status: SPEC
-  how: "same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare \"viewed vs swiped\""
-  fails: "campaigns forbidding repeated footage across posts - change the body too"
-  source: "standard short-form growth practice"
-
+  how: same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare "viewed vs swiped"
+  fails: campaigns forbidding repeated footage across posts - change the body too
+  source: standard short-form growth practice
 - id: speed-ramp-flow
-  name: "Speed ramp with optical-flow slow motion"
+  name: Speed ramp with optical-flow slow motion
   job: hold
   kind: picture
   status: BUILT
-  how: "seg speed=[(src_t, speed), ...] PCHIP-smoothed; <0.95x uses DIS flow interpolation (picture.sample)"
-  fails: "flow warps on thin fast objects / large occlusions -> RIFE upgrade (rife-interp); keep ramps motivated by action"
-  source: "Dune v2 B, F"
-
+  how: seg speed=[(src_t, speed), ...] PCHIP-smoothed; <0.95x uses DIS flow interpolation (picture.sample)
+  fails: flow warps on thin fast objects / large occlusions -> RIFE upgrade (rife-interp); keep ramps motivated by action
+  source: Dune v2 B, F
 - id: rife-interp
-  name: "Neural frame interpolation (RIFE) for slow motion"
+  name: Neural frame interpolation (RIFE) for slow motion
   job: hold
   kind: picture
   status: SPEC
-  how: "Practical-RIFE (PyTorch, CPU OK at 1080p ~1-2 fps) replacing picture.flow_interp behind a flag"
-  fails: "nothing structural; cost only"
-  source: "pro restoration / slow-mo practice"
-
+  how: Practical-RIFE (PyTorch, CPU OK at 1080p ~1-2 fps) replacing picture.flow_interp behind a flag
+  fails: nothing structural; cost only
+  source: pro restoration / slow-mo practice
 - id: motivated-pan
-  name: "Motivated pan inside the 9:16 crop"
+  name: Motivated pan inside the 9:16 crop
   job: hold
   kind: picture
   status: BUILT
-  how: "seg cx=[(src_t, frac), ...] (PCHIP); move only where the action moves"
-  fails: "panning across static frames reads as fake camera"
-  source: "Dune v2 B"
-
+  how: seg cx=[(src_t, frac), ...] (PCHIP); move only where the action moves
+  fails: panning across static frames reads as fake camera
+  source: Dune v2 B
 - id: push-in
-  name: "Slow push-in so no frame sits frozen"
+  name: Slow push-in so no frame sits frozen
   job: hold
   kind: picture
   status: BUILT
-  how: "seg push=(1.0, 1.06..1.08)"
-  fails: "shots that already have strong camera motion"
-  source: "Dune v2, Gemini note on lifeless statics"
-
+  how: seg push=(1.0, 1.06..1.08)
+  fails: shots that already have strong camera motion
+  source: Dune v2, Gemini note on lifeless statics
 - id: impact-shake
-  name: "Decaying impact shake + zoom bump"
+  name: Decaying impact shake + zoom bump
   job: hold
   kind: picture
   status: BUILT
-  how: "seg shake=[(src_t, amp_px, tau)] - 9.5/7.3 Hz, 3.5% zoom bump; or event ('shake', amp)"
-  fails: "on every hit (Bentley lesson: 'don't overdo it'); only on physical impacts"
-  source: "Dune v2, Bentley"
-
+  how: seg shake=[(src_t, amp_px, tau)] - 9.5/7.3 Hz, 3.5% zoom bump; or event ('shake', amp)
+  fails: 'on every hit (Bentley lesson: ''don''t overdo it''); only on physical impacts'
+  source: Dune v2, Bentley
 - id: whip-tilt
-  name: "Whip tilt / whip pan transition"
+  name: Whip tilt / whip pan transition
   job: hold
   kind: picture
   status: BUILT
-  how: "out='whip' / in_='whip' (vertical) or 'hwhip' (horizontal); 0.17 s each side; pair with whoosh peak on the cut"
-  fails: "between shots with no shared direction of motion"
-  source: "Dune v2 B->D"
-
+  how: out='whip' / in_='whip' (vertical) or 'hwhip' (horizontal); 0.17 s each side; pair with whoosh peak on the cut
+  fails: between shots with no shared direction of motion
+  source: Dune v2 B->D
 - id: punch-cut
-  name: "Punch-in cut"
+  name: Punch-in cut
   job: hold
   kind: picture
   status: BUILT
-  how: "in_='punch' (8% scale settling over 7 frames) + timpani/bass hit"
-  fails: "wide-to-wide cuts (no subject to punch into)"
-  source: "Dune v2 D->E"
-
+  how: in_='punch' (8% scale settling over 7 frames) + timpani/bass hit
+  fails: wide-to-wide cuts (no subject to punch into)
+  source: Dune v2 D->E
 - id: dip-white
-  name: "Dip through white / bloom"
+  name: Dip through white / bloom
   job: hold
   kind: picture
   status: BUILT
-  how: "out='white' / in_='white'; suck in with a reverse cymbal ending on the white"
-  fails: "dark, intimate scenes"
-  source: "Dune v2 A2->B"
-
+  how: out='white' / in_='white'; suck in with a reverse cymbal ending on the white
+  fails: dark, intimate scenes
+  source: Dune v2 A2->B
 - id: frost-dissolve
-  name: "Fogged-glass (noise-matte) dissolve"
+  name: Fogged-glass (noise-matte) dissolve
   job: hold
   kind: picture
   status: BUILT
-  how: "out='frost' (0.8 s) on outgoing, in_='frost' on incoming; matte from incoming first frame"
-  fails: "anything not about temperature / glass / mist - it is a themed transition"
-  source: "Dune v2 H->I"
-
+  how: out='frost' (0.8 s) on outgoing, in_='frost' on incoming; matte from incoming first frame
+  fails: anything not about temperature / glass / mist - it is a themed transition
+  source: Dune v2 H->I
 - id: whiteout
-  name: "Icy whiteout / flash into reveal"
+  name: Icy whiteout / flash into reveal
   job: payoff
   kind: picture
   status: BUILT
-  how: "out='whiteout'|'flash', in_ same; flash recovery 0.55 s into a logo/title"
-  fails: "overuse; one per edit"
-  source: "Dune v2 I->J, L->M"
-
+  how: out='whiteout'|'flash', in_ same; flash recovery 0.55 s into a logo/title
+  fails: overuse; one per edit
+  source: Dune v2 I->J, L->M
 - id: radial-flash
-  name: "Radial flash on a beat"
+  name: Radial flash on a beat
   job: payoff
   kind: picture
   status: BUILT
-  how: "event (t, 'radial_flash', 1.0) - 4-frame envelope .35/1/.45/.12"
-  fails: "flashes on every beat (strobe fatigue, accessibility)"
-  source: "Bentley V2 ignite"
-
+  how: event (t, 'radial_flash', 1.0) - 4-frame envelope .35/1/.45/.12
+  fails: flashes on every beat (strobe fatigue, accessibility)
+  source: Bentley V2 ignite
 - id: vburst-drop
-  name: "Vertical zoom-burst on the beat drop"
+  name: Vertical zoom-burst on the beat drop
   job: payoff
   kind: picture
   status: BUILT
-  how: "event (t, 'vburst', 1.0) on the drop frame"
-  fails: "off-beat; non-music edits"
-  source: "Bentley V2 drop"
-
+  how: event (t, 'vburst', 1.0) on the drop frame
+  fails: off-beat; non-music edits
+  source: Bentley V2 drop
 - id: impact-zoomburst
-  name: "Radial zoom-burst + punch on a reveal hit"
+  name: Radial zoom-burst + punch on a reveal hit
   job: payoff
   kind: picture
   status: BUILT
-  how: "event (t, 'impact', 1.0) - 7-frame decay"
-  fails: "more than ~2 per edit"
-  source: "Bentley V2"
-
+  how: event (t, 'impact', 1.0) - 7-frame decay
+  fails: more than ~2 per edit
+  source: Bentley V2
 - id: glitch-rgb
-  name: "Glitch slices + RGB split"
+  name: Glitch slices + RGB split
   job: hold
   kind: picture
   status: BUILT
-  how: "event (t, 'glitch', 1.0) - 4 frames"
-  fails: "prestige/cinematic tone; reads as cheap unless the content is digital"
-  source: "Bentley"
-
+  how: event (t, 'glitch', 1.0) - 4 frames
+  fails: prestige/cinematic tone; reads as cheap unless the content is digital
+  source: Bentley
 - id: zoom-through
-  name: "Zoom-through match transition"
+  name: Zoom-through match transition
   job: hold
   kind: picture
-  status: SPEC
-  how: "scale outgoing 1->4x into a dark/bright region while incoming scales 0.25->1x, radial blur, 6-8 frames"
-  fails: "needs a matching dark/bright 'hole' in both shots"
-  source: "edit-page craft list"
-
+  status: TESTED
+  how: transitions.zoom_through(out_frames, in_frames, direction=+1|-1) - zoom speed = drift + exponential ramp (x1.48/frame) into the cut, x0.75/frame decay out, 1-frame hold at the peak, blur pulse on
+    the cut frame; incoming starts at 100% and keeps pushing (no mirrored edges). Rates defined at 60 fps.
+  fails: cuts closer than ~0.25 s apart (the ramps overlap); framing ends ~1.3x tighter than the reference (open item); blur onset ~1 frame early
+  source: 'r03 Men edit (33 cuts). Test 2026-12-05: fitted on 12 cuts, 11 held out: zoom-speed curve r=0.87 on measurable frames; cut-frame blur depth matches (median -1.1 log10 vs -1.15). refs/2026-12-05/STUDY.md'
 - id: match-cut
-  name: "Shape / motion match cut"
+  name: Shape / motion match cut
   job: hold
   kind: editorial
   status: SPEC
-  how: "find frames whose dominant shape/motion vector match (intel: edge-map + flow direction search), cut on the match"
-  fails: "forced matches read as gimmick"
-  source: "classic editorial grammar (Murch: eye trace)"
-
+  how: 'find frames whose dominant shape/motion vector match (intel: edge-map + flow direction search), cut on the match'
+  fails: forced matches read as gimmick
+  source: 'classic editorial grammar (Murch: eye trace)'
 - id: freeze-cutout
-  name: "Freeze-frame cutout pop"
+  name: Freeze-frame cutout pop
   job: hold
   kind: picture
   status: SPEC
-  how: "freeze 6-10 frames, SAM/MediaPipe matte the subject, scale 1.08 + white outline + drop shadow, desaturate bg"
-  fails: "more than once per edit"
-  source: "edit-page craft list"
-
+  how: freeze 6-10 frames, SAM/MediaPipe matte the subject, scale 1.08 + white outline + drop shadow, desaturate bg
+  fails: more than once per edit
+  source: edit-page craft list
 - id: text-behind-subject
-  name: "Text behind the subject"
+  name: Text behind the subject
   job: hold
   kind: text
   status: SPEC
-  how: "subject matte (SAM 2) per frame; composite caption between bg and subject"
-  fails: "busy mattes (hair, smoke) - check edges at phone size"
-  source: "edit-page craft list"
-
+  how: subject matte (SAM 2) per frame; composite caption between bg and subject
+  fails: busy mattes (hair, smoke) - check edges at phone size
+  source: edit-page craft list
 - id: tracked-3d-text
-  name: "3D camera-tracked captions"
+  name: 3D camera-tracked captions
   job: hold
   kind: text
   status: BUILT
-  how: "kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6"
-  fails: "full planar/3D solve not built (only 2D motion follow)"
-  source: "Bentley caption kit"
-
+  how: kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6
+  fails: 'measured in r09: caption motion follows the camera with r=0.78-0.96 and ~2x the average background shift (pinned to the foreground subject, not the frame) - our track_motion.py follows global
+    motion only; add subject tracking'
+  source: Bentley caption kit
 - id: object-callout
-  name: "Object-tracked callout / HUD tag"
+  name: Object-tracked callout / HUD tag
   job: hold
   kind: text
   status: SPEC
-  how: "track a point (CSRT/CoTracker), draw leader line + label that follows"
-  fails: "callouts that state the obvious"
-  source: "edit-page craft list"
-
+  how: track a point (CSRT/CoTracker), draw leader line + label that follows
+  fails: callouts that state the obvious
+  source: edit-page craft list
 - id: tracked-serif
-  name: "Wide-tracked serif captions, blur-in, tracking expansion"
+  name: Wide-tracked serif captions, blur-in, tracking expansion
   job: floor
   kind: text
   status: BUILT
-  how: "captions.TrackedSerif (Cormorant SemiBold, warm/cool white, scrim only while up, drawn under flashes)"
-  fails: "fast meme edits - use kinetic stacked captions"
-  source: "Dune v2 (fixed 'cheap subtitles')"
-
+  how: captions.TrackedSerif (Cormorant SemiBold, warm/cool white, scrim only while up, drawn under flashes)
+  fails: fast meme edits - use kinetic stacked captions
+  source: Dune v2 (fixed 'cheap subtitles')
 - id: kinetic-stack
-  name: "Kinetic stacked 3D captions (gold hero word)"
+  name: Kinetic stacked 3D captions (gold hero word)
   job: hold
   kind: text
   status: BUILT
-  how: "kinetic_captions/ (HTML+GSAP -> PNG frames) + captions.overlay_png_frames"
-  fails: "prestige/trailer tone"
-  source: "Bentley T BIRD"
-
+  how: kinetic_captions/ (HTML+GSAP -> PNG frames) + captions.overlay_png_frames
+  fails: prestige/trailer tone
+  source: Bentley T BIRD
 - id: beat-grid
-  name: "Lock the edit to the track's beat grid"
+  name: Lock the edit to the track's beat grid
   job: hold
   kind: editorial
   status: BUILT
-  how: "timeline.BeatGrid(bpm, track_drop, drop_beat); cut on bt(n); intel beats for the grid"
-  fails: "scene-led edits (Edit DNA: cut-on-beat at chance in 11/17 hits) - use it for Mode 3 only"
-  source: "Bentley V2"
-
+  how: timeline.BeatGrid(bpm, track_drop, drop_beat); cut on bt(n); intel beats for the grid
+  fails: 'only 4 of 13 refs lock cuts to the beat grid (Rayleigh p<0.02: r03, r05, r14, r01); the rest cut to story. When locked, cuts land EARLY: -19 to -119 ms (1-7 frames) before the beat - set a negative
+    offset'
+  source: Bentley V2
 - id: continuous-score
-  name: "One continuous score with automation, jump to the next hit"
+  name: One continuous score with automation, jump to the next hit
   job: hold
   kind: sound
   status: BUILT
-  how: "Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds"
-  fails: "when the track has no usable hits - pick another track"
-  source: "Dune v2"
-
+  how: Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds
+  fails: when the track has no usable hits - pick another track
+  source: Dune v2
 - id: l-cut-prelap
-  name: "L-cuts and pre-laps (sound never cuts with picture)"
+  name: L-cuts and pre-laps (sound never cuts with picture)
   job: floor
   kind: sound
   status: BUILT
-  how: "carry tails over cuts; start risers/reverse cymbals before the cut so they end on it"
-  fails: "nothing; this is the main fix for 'abrupt cuts'"
-  source: "Dune v2"
-
+  how: carry tails over cuts; start risers/reverse cymbals before the cut so they end on it
+  fails: nothing; this is the main fix for 'abrupt cuts'
+  source: Dune v2
 - id: reverse-suck
-  name: "Reverse-cymbal suck into a cut"
+  name: Reverse-cymbal suck into a cut
   job: hold
   kind: sound
   status: BUILT
-  how: "sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut"
-  fails: "more than 3 per edit"
-  source: "Dune v2"
-
+  how: sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut
+  fails: more than 3 per edit
+  source: Dune v2
 - id: muffle-slowmo
-  name: "Muffle the score in slow motion / underground"
+  name: Muffle the score in slow motion / underground
   job: hold
   kind: sound
   status: BUILT
-  how: "Mixer.muffle(env, 520) + gain env; heartbeat on top"
-  fails: "dialogue-led moments"
-  source: "Dune v2 B kneel, F chase"
-
+  how: Mixer.muffle(env, 520) + gain env; heartbeat on top
+  fails: dialogue-led moments
+  source: Dune v2 B kneel, F chase
 - id: audio-vacuum
-  name: "Audio vacuum before the payoff"
+  name: Audio vacuum before the payoff
   job: payoff
   kind: sound
   status: BUILT
-  how: "0.3-0.5 s - music out, one small sound left (heartbeat / unsheath / breath), then the biggest hit"
-  fails: "more than once per edit"
-  source: "Dune v2 V0 (0.42 s)"
-
+  how: 0.3-0.5 s - music out, one small sound left (heartbeat / unsheath / breath), then the biggest hit
+  fails: more than once per edit
+  source: 'Dune v2 V0 (0.42 s) | measured 2026-12-05: music dropouts are followed by a cut/hit within 0.25 s in 89% (r03), 83% (r05), 80% (r02) vs 37/51/36% by chance'
 - id: layered-hit
-  name: "Layered hit - sub (felt) + body (heard) + character (identity)"
+  name: Layered hit - sub (felt) + body (heard) + character (identity)
   job: payoff
   kind: sound
   status: BUILT
-  how: "sine_glide + boom/bassdrum/timpani + roar/crack, each EQ'd to its band"
-  fails: "stacking without EQ = mud; check in mono and on a phone speaker"
-  source: "Dune v2 eruption, swallow"
-
+  how: sine_glide + boom/bassdrum/timpani + roar/crack, each EQ'd to its band
+  fails: stacking without EQ = mud; check in mono and on a phone speaker
+  source: 'Dune v2 eruption, swallow | measured: r09 puts +7.6 dB more sub-bass (<120 Hz) on its cuts than elsewhere'
 - id: braam-title
-  name: "Braam on the title / logo"
+  name: Braam on the title / logo
   job: payoff
   kind: sound
   status: BUILT
-  how: "Mixer.braam() + tam-tam + crack + sub glide at the title frame"
-  fails: "non-trailer genres"
-  source: "Dune v2 M"
-
+  how: Mixer.braam() + tam-tam + crack + sub glide at the title frame
+  fails: non-trailer genres
+  source: Dune v2 M
 - id: ring-in-black
-  name: "Faint ring in the black after a hit"
+  name: Faint ring in the black after a hit
   job: payoff
   kind: sound
   status: BUILT
-  how: "Mixer.tone(3150, 1.0) at -36 dB"
-  fails: "when black is short (<0.4 s)"
-  source: "Dune v2 K"
-
+  how: Mixer.tone(3150, 1.0) at -36 dB
+  fails: when black is short (<0.4 s)
+  source: Dune v2 K
 - id: callback
-  name: "Callback loop (early detail pays off at the end)"
+  name: Callback loop (early detail pays off at the end)
   job: payoff
   kind: editorial
   status: BUILT
-  how: "plant a line/object in the first 3 s, return to it at the payoff (Bentley 'always wanted a Bentley' -> sprays his name)"
-  fails: "plant that is not noticed - give it its own beat"
-  source: "Bentley E1"
-
+  how: plant a line/object in the first 3 s, return to it at the payoff (Bentley 'always wanted a Bentley' -> sprays his name)
+  fails: plant that is not noticed - give it its own beat
+  source: Bentley E1
 - id: zero-dead-weight
-  name: "End on the payoff, nothing after the peak"
+  name: End on the payoff, nothing after the peak
   job: loop
   kind: editorial
   status: BUILT
-  how: "cut within ~0.5 s after the last resolution; logo only if the brief demands"
-  fails: "brand-required end cards - make them short and loop-friendly"
-  source: "Edit DNA (all Mentalist hits end on the montage)"
-
+  how: cut within ~0.5 s after the last resolution; logo only if the brief demands
+  fails: brand-required end cards - make them short and loop-friendly
+  source: Edit DNA (all Mentalist hits end on the montage)
 - id: seamless-loop
-  name: "Seamless loop (last frame flows into the first)"
+  name: Seamless loop (last frame flows into the first)
   job: loop
   kind: editorial
   status: SPEC
-  how: "end shot matches the opening shot's framing/motion; audio tail crossfades into the head; check with a 3x looped render"
-  fails: "story edits with a clear ending"
-  source: "short-form loop practice"
-
+  how: end shot matches the opening shot's framing/motion; audio tail crossfades into the head; check with a 3x looped render
+  fails: story edits with a clear ending
+  source: short-form loop practice
 - id: cliffhanger-end
-  name: "End on an unresolved line"
+  name: End on an unresolved line
   job: loop
   kind: editorial
   status: SPEC
-  how: "last beat opens a new question ('Who's that for?' - Kitsch K2)"
-  fails: "campaigns that need the product payoff on screen"
-  source: "Kitsch K2 plan"
-
+  how: last beat opens a new question ('Who's that for?' - Kitsch K2)
+  fails: campaigns that need the product payoff on screen
+  source: Kitsch K2 plan
 - id: grade-looks
-  name: "Grade looks - S-curve, split tint, halation, vignette"
+  name: Grade looks - S-curve, split tint, halation, vignette
   job: floor
   kind: picture
   status: BUILT
-  how: "picture.grade(look='warm'|'cold'|'neutral')"
-  fails: "brand footage with locked colour"
-  source: "Dune v2"
-
+  how: picture.grade(look='warm'|'cold'|'neutral')
+  fails: brand footage with locked colour
+  source: Dune v2
 - id: film-grain
-  name: "Mid-tone weighted film grain"
+  name: Mid-tone weighted film grain
   job: floor
   kind: picture
   status: BUILT
-  how: "picture.Grain (applied last)"
-  fails: "very soft sources - grain on blur reads dirty"
-  source: "Dune v2"
-
+  how: picture.Grain (applied last)
+  fails: very soft sources - grain on blur reads dirty
+  source: Dune v2
 - id: ambience-bed
-  name: "Ambience bed under everything (-30 dB)"
+  name: Ambience bed under everything (-30 dB)
   job: floor
   kind: sound
   status: BUILT
-  how: "loop a low-passed bed into the amb bus; envelope it by act"
-  fails: "nothing; silence sounds like a dropout"
-  source: "Dune v2"
-
+  how: loop a low-passed bed into the amb bus; envelope it by act
+  fails: nothing; silence sounds like a dropout
+  source: Dune v2
 - id: vo-duck
-  name: "Isolated VO with music ducking"
+  name: Isolated VO with music ducking
   job: floor
   kind: sound
   status: BUILT
-  how: "Mixer.vo(stem, a, b, t, text, tone, duck=-6..-9) - also writes the subtitle timing"
-  fails: "n/a"
-  source: "Dune v2"
-
+  how: Mixer.vo(stem, a, b, t, text, tone, duck=-6..-9) - also writes the subtitle timing
+  fails: n/a
+  source: Dune v2
 - id: upscale-soft-sources
-  name: "Upscale soft sources before reframing"
+  name: Upscale soft sources before reframing
   job: floor
   kind: picture
   status: SPEC
-  how: "Real-ESRGAN x2 on 720p sources before the 9:16 crop (Bentley 'blurry shots')"
-  fails: "faces can get waxy - check at phone size"
-  source: "Bentley V2 feedback"
-
+  how: Real-ESRGAN x2 on 720p sources before the 9:16 crop (Bentley 'blurry shots')
+  fails: faces can get waxy - check at phone size
+  source: Bentley V2 feedback
 - id: stems-demucs
-  name: "Cleaner stem separation (Demucs htdemucs_ft)"
+  name: Cleaner stem separation (Demucs htdemucs_ft)
   job: floor
   kind: sound
   status: SPEC
-  how: "separate VO/music/effects from trailers before cutting; compare against UVR MDX stems"
-  fails: "cost only"
-  source: "pro dialogue-editing practice"
-
+  how: separate VO/music/effects from trailers before cutting; compare against UVR MDX stems
+  fails: cost only
+  source: pro dialogue-editing practice
 - id: qc-cut-strips
-  name: "Cut strips - 5 frames around every cut"
+  name: Cut strips - 5 frames around every cut
   job: floor
   kind: qc
   status: BUILT
-  how: "qc.cut_strips(tl, video) - review every transition before delivery"
-  fails: "n/a"
-  source: "self-review loop"
-
+  how: qc.cut_strips(tl, video) - review every transition before delivery
+  fails: n/a
+  source: self-review loop
 - id: qc-energy
-  name: "Energy / loudness / dead-air check"
+  name: Energy / loudness / dead-air check
   job: floor
   kind: qc
   status: BUILT
-  how: "qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence"
-  fails: "n/a"
-  source: "Dune v2 QC"
+  how: qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence
+  fails: n/a
+  source: Dune v2 QC
+- id: word-onset-captions
+  name: Captions that land on the syllable (word-by-word, size = emphasis)
+  job: hold
+  kind: text
+  status: SPEC
+  how: word times from the vocal stem onsets (audio-separator UVR stem + librosa onsets), snap each word to its onset minus 0-1 frame; main words ~16-17% of frame height, connective words ~8-9%, the emphasis
+    word back to ~18% in a second style/colour; build up 2-3 lines, then clear
+  fails: busy frames where the text covers faces; long sentences (the build-up gets unreadable past ~5 words)
+  source: 'r09 Black Panther: 7/9 words within +-60 ms of the vocal onset (median |offset| ~40 ms, 1 frame at 25 fps)'
+- id: type-on-reveal
+  name: Letter-by-letter type-on for the emphasis word
+  job: hold
+  kind: text
+  status: SPEC
+  how: reveal the word left to right over ~8 frames (0.32 s at 25 fps) while the rest of the line is already up
+  fails: more than one per line
+  source: r09 'YIELDED' 5.40-5.72 s
+- id: cut-on-motion
+  name: Cut while the move is still accelerating (momentum across the cut)
+  job: hold
+  kind: editorial
+  status: SPEC
+  how: end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving
+  fails: dialogue beats; reads as nervous if every cut does it
+  source: 'r11 Spark film: 32% of moves are cut mid-flight; r02 33%, r04 35%'
+- id: heavy-ease-moves
+  name: Designed moves with a heavy ease-in-out
+  job: floor
+  kind: picture
+  status: SPEC
+  how: cubic-bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1)
+  fails: footage camera moves (those are the camera's own motion, linear)
+  source: 'r11 Spark product film: 22 complete moves, speed peak at 0.50, median 0.64 s'
+- id: silence-punctuation
+  name: Full music stops between lines (silence as punctuation)
+  job: hold
+  kind: sound
+  status: SPEC
+  how: drop the music bus 30+ dB for 0.2-2 s between VO lines or before a reveal; the next line/hit enters on clean silence
+  fails: music-led edits where the groove is the hook
+  source: 'r04 Lovable ad: 18 dropouts of 15-35 dB'

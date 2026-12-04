@@ -193,3 +193,69 @@ def apply_events(img, k, events, fps):
                 elif kind == 'impact': img = impact(img, a * s)
                 elif kind == 'glitch': img = glitch(img, a * s, k)
     return img
+
+
+# ---------------- zoom-through (measured from a pro velocity edit, see refs/r03) ----------------
+# Zoom speed per frame (60 fps) = drift + exponential ramp into the cut, mirrored exponential decay out of it.
+# Fitted on 16 of 33 cuts in the reference, tested on the other 17 (refs/STUDY.md).
+ZOOM_FIT = dict(drift=0.0065, out_peak=0.0626, out_g=0.675, in_peak=0.0536, in_d=0.749, n=12, fps=60)   # fitted 2026-12-05
+ZOOM_PULSE = (3, 0.5, 0.5)   # blur pulse (gain, width, centre) fitted on the same train cuts
+
+
+def zoom_schedule(n_out=12, n_in=12, drift=0.0065, out_peak=0.0626, out_g=0.675, in_peak=0.0536, in_d=0.749, fps=60, fps_ref=60):
+    """per-frame scale factors. Outgoing frames -n_out..-1 end at the largest scale; incoming 0..n_in-1 end at 1.0.
+    Rates are defined at 60 fps and converted for other frame rates (same curve in seconds)."""
+    k = fps_ref / fps
+    o = np.arange(-n_out, 0)                                    # -12 .. -1
+    r_out = (1 + drift + out_peak * out_g ** (-(o + 1) * k)) ** k - 1
+    j = np.arange(0, n_in)                                      # 0 .. 11 (0 = first incoming frame)
+    r_in = (1 + drift + in_peak * in_d ** (np.maximum(j - 1, 0) * k)) ** k - 1   # one-frame hold at the peak
+    s_out = np.cumprod(1 + r_out)
+    s_in = np.cumprod(1 + r_in)              # incoming starts at 100% and keeps pushing in (as the reference does)
+    return s_out, s_in, r_out, r_in
+
+
+def _scale_about_center(img, s, flags=cv2.INTER_LINEAR):
+    H, W = img.shape[:2]
+    M = np.float32([[s, 0, W / 2 * (1 - s)], [0, s, H / 2 * (1 - s)]])
+    return cv2.warpAffine(img, M, (W, H), flags=flags, borderMode=cv2.BORDER_REFLECT)   # mirror edges = Motion Tile
+
+
+def zoom_blur_frame(img, s0, s1, samples=9):
+    """camera-shutter motion blur for a zoom from s0 to s1 within one frame (integrates the scale over the shutter).
+    Sample count follows the blur length at the frame corner (<= 1.5 px per step) so long blurs stay smooth, not streaky."""
+    if abs(np.log(s1 / s0)) < 0.004: return _scale_about_center(img, s1, cv2.INTER_LANCZOS4)
+    H, W = img.shape[:2]
+    span_px = abs(s1 - s0) * 0.5 * np.hypot(W, H)
+    samples = int(min(96, max(samples, np.ceil(span_px / 1.5))))
+    acc = np.zeros(img.shape, np.float32)
+    for u in np.linspace(0, 1, samples):
+        acc += _scale_about_center(img, s0 * (s1 / s0) ** u)
+    return (acc / samples).astype(np.uint8)
+
+
+def zoom_through(out_frames, in_frames, direction=+1, shutter=1.0, samples=11, pulse=(3, 0.5, 0.5), **kw):
+    """out_frames: last n_out frames of the outgoing shot (or one still repeated); in_frames: first n_in of the incoming.
+    direction +1 zooms in through the cut, -1 zooms out. Returns the transition frames (n_out + n_in).
+    pulse = (gain, width_frames, centre_offset): extra radial blur concentrated on the cut (the 'CC Radial Fast Blur' look);
+    the effective shutter at offset o is shutter * (1 + gain * exp(-0.5 * ((o - centre) / width) ** 2))."""
+    n_out, n_in = len(out_frames), len(in_frames)
+    s_out, s_in, r_out, r_in = zoom_schedule(n_out, n_in, **kw)
+    if direction < 0: s_out, s_in, r_out, r_in = 1 / s_out, 1 / s_in, 1 / (1 + r_out) - 1, 1 / (1 + r_in) - 1
+    # never show the frame edge: lift each side so its smallest scale (incl. the shutter span) is >= 100%
+    lo_out = min(s_out.min(), (s_out / (1 + r_out) ** (shutter * (1 + pulse[0]))).min())
+    lo_in = min(s_in.min(), (s_in / (1 + r_in) ** (shutter * (1 + pulse[0]))).min())
+    s_out = s_out / min(lo_out, 1.0); s_in = s_in / min(lo_in, 1.0)
+    G, wd, c = pulse
+    sh = lambda o: shutter * (1 + G * np.exp(-0.5 * ((o - c) / wd) ** 2))
+    n_samp = lambda e: int(min(41, max(samples, samples * e)))
+    res = []
+    for i, f in enumerate(out_frames):
+        o = i - n_out; e = sh(o)
+        s1 = s_out[i]; s0 = s1 / (1 + r_out[i]) ** e
+        res.append(zoom_blur_frame(f, s0, s1, n_samp(e)))
+    for j, f in enumerate(in_frames):
+        e = sh(j)
+        s1 = s_in[j]; s0 = s1 / (1 + r_in[j]) ** e
+        res.append(zoom_blur_frame(f, s0, s1, n_samp(e)))
+    return res

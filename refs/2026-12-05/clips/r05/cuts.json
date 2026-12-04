@@ -1,0 +1,311 @@
+{
+ "summary": {
+  "path": "r05.mp4",
+  "w": 1024,
+  "h": 576,
+  "fps": 30.0,
+  "dur": 32.275737,
+  "frames": 964,
+  "cuts": 25,
+  "flashes": 10,
+  "shot_median": 1.0000000000000009,
+  "shot_p10": 0.35000000000000053,
+  "shot_p90": 2.45
+ },
+ "events": [
+  {
+   "kind": "cut",
+   "f": 72,
+   "t": 2.4,
+   "wdiff": 0.258,
+   "ratio": 5.8,
+   "hist": 0.359
+  },
+  {
+   "kind": "cut",
+   "f": 113,
+   "t": 3.7667,
+   "wdiff": 0.355,
+   "ratio": 22.2,
+   "hist": 0.687
+  },
+  {
+   "kind": "cut",
+   "f": 164,
+   "t": 5.4667,
+   "wdiff": 0.291,
+   "ratio": 22.9,
+   "hist": 0.57
+  },
+  {
+   "kind": "cut",
+   "f": 174,
+   "t": 5.8,
+   "wdiff": 0.163,
+   "ratio": 5.8,
+   "hist": 0.762
+  },
+  {
+   "kind": "cut",
+   "f": 208,
+   "t": 6.9333,
+   "wdiff": 0.07,
+   "ratio": 5.2,
+   "hist": 0.422
+  },
+  {
+   "kind": "cut",
+   "f": 253,
+   "t": 8.4333,
+   "wdiff": 0.142,
+   "ratio": 10.1,
+   "hist": 0.387
+  },
+  {
+   "kind": "cut",
+   "f": 279,
+   "t": 9.3,
+   "wdiff": 0.155,
+   "ratio": 11.2,
+   "hist": 0.47
+  },
+  {
+   "kind": "flash",
+   "f": 347,
+   "t": 11.5667,
+   "frames": 2,
+   "dir": "white"
+  },
+  {
+   "kind": "cut",
+   "f": 381,
+   "t": 12.7,
+   "wdiff": 0.112,
+   "ratio": 4.2,
+   "hist": 0.715
+  },
+  {
+   "kind": "cut",
+   "f": 392,
+   "t": 13.0667,
+   "wdiff": 0.234,
+   "ratio": 2.6,
+   "hist": 0.613
+  },
+  {
+   "kind": "flash",
+   "f": 393,
+   "t": 13.1,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "flash",
+   "f": 401,
+   "t": 13.3667,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "cut",
+   "f": 418,
+   "t": 13.9333,
+   "wdiff": 0.713,
+   "ratio": 19.4,
+   "hist": 0.995
+  },
+  {
+   "kind": "cut",
+   "f": 442,
+   "t": 14.7333,
+   "wdiff": 0.414,
+   "ratio": 9.5,
+   "hist": 0.818
+  },
+  {
+   "kind": "cut",
+   "f": 460,
+   "t": 15.3333,
+   "src": "transnet"
+  },
+  {
+   "kind": "cut",
+   "f": 478,
+   "t": 15.9333,
+   "wdiff": 0.451,
+   "ratio": 13.1,
+   "hist": 0.769
+  },
+  {
+   "kind": "cut",
+   "f": 489,
+   "t": 16.3,
+   "wdiff": 0.833,
+   "ratio": 29.3,
+   "hist": 0.999
+  },
+  {
+   "kind": "cut",
+   "f": 526,
+   "t": 17.5333,
+   "wdiff": 0.14,
+   "ratio": 3.8,
+   "hist": 0.894
+  },
+  {
+   "kind": "cut",
+   "f": 534,
+   "t": 17.8,
+   "wdiff": 0.159,
+   "ratio": 2.6,
+   "hist": 0.578
+  },
+  {
+   "kind": "flash",
+   "f": 537,
+   "t": 17.9,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "flash",
+   "f": 554,
+   "t": 18.4667,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "cut",
+   "f": 555,
+   "t": 18.5,
+   "src": "transnet"
+  },
+  {
+   "kind": "cut",
+   "f": 573,
+   "t": 19.1,
+   "src": "transnet"
+  },
+  {
+   "kind": "cut",
+   "f": 609,
+   "t": 20.3,
+   "wdiff": 0.474,
+   "ratio": 2.7,
+   "hist": 0.775
+  },
+  {
+   "kind": "flash",
+   "f": 631,
+   "t": 21.0333,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "cut",
+   "f": 649,
+   "t": 21.6333,
+   "wdiff": 0.358,
+   "ratio": 17.8,
+   "hist": 0.931
+  },
+  {
+   "kind": "cut",
+   "f": 728,
+   "t": 24.2667,
+   "wdiff": 0.149,
+   "ratio": 7.2,
+   "hist": 0.579
+  },
+  {
+   "kind": "cut",
+   "f": 746,
+   "t": 24.8667,
+   "wdiff": 0.119,
+   "ratio": 5.3,
+   "hist": 0.271
+  },
+  {
+   "kind": "cut",
+   "f": 764,
+   "t": 25.4667,
+   "wdiff": 0.404,
+   "ratio": 7.6,
+   "hist": 0.616
+  },
+  {
+   "kind": "cut",
+   "f": 788,
+   "t": 26.2667,
+   "wdiff": 0.371,
+   "ratio": 13.4,
+   "hist": 0.995
+  },
+  {
+   "kind": "cut",
+   "f": 812,
+   "t": 27.0667,
+   "wdiff": 0.051,
+   "ratio": 3.7,
+   "hist": 0.232
+  },
+  {
+   "kind": "cut",
+   "f": 824,
+   "t": 27.4667,
+   "wdiff": 0.264,
+   "ratio": 2.5,
+   "hist": 0.9
+  },
+  {
+   "kind": "flash",
+   "f": 824,
+   "t": 27.4667,
+   "frames": 2,
+   "dir": "white"
+  },
+  {
+   "kind": "flash",
+   "f": 847,
+   "t": 28.2333,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "flash",
+   "f": 853,
+   "t": 28.4333,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "flash",
+   "f": 863,
+   "t": 28.7667,
+   "frames": 1,
+   "dir": "white"
+  },
+  {
+   "kind": "cut",
+   "f": 864,
+   "t": 28.8,
+   "src": "transnet"
+  },
+  {
+   "kind": "cut",
+   "f": 894,
+   "t": 29.8,
+   "wdiff": 0.15,
+   "ratio": 3.2,
+   "hist": 0.408
+  },
+  {
+   "kind": "cut",
+   "f": 963,
+   "t": 32.1,
+   "wdiff": 0.684,
+   "ratio": 19.2,
+   "hist": 0.998
+  }
+ ]
+}

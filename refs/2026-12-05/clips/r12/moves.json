@@ -1,0 +1,18 @@
+[
+ {
+  "t": 15.07,
+  "dur": 0.27,
+  "ch": "zoom",
+  "total": 0.096,
+  "bezier": [
+   0.26,
+   1.08,
+   0.0,
+   0.89
+  ],
+  "bez_rmse": 0.006,
+  "best_std": "easeOutExpo",
+  "std_rmse": 0.027,
+  "peak_at": 0.0
+ }
+]

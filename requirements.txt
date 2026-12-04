@@ -6,3 +6,10 @@ soundfile
 pedalboard==0.9.26
 pyyaml
 librosa
+# reference study (cutkit/study.py, tools/study)
+pyloudnorm
+rapidocr_onnxruntime
+transnetv2-pytorch
+audio-separator[cpu]
+audioread
+matplotlib
