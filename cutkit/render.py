@@ -45,7 +45,14 @@ def compose(tl, work, out, captions=None, subs=(), events=(), overlay_dir=None, 
 
 
 def mux(picture, mix_wav, out, lufs=-14, tp=-1):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', picture, '-i', mix_wav, '-af', f'loudnorm=I={lufs}:TP={tp}:LRA=11',
+    """two-pass loudnorm (measure, then apply with the measured values): single-pass lands ~1 LU low on short, dynamic edits"""
+    import json as _j
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', mix_wav, '-af', f'loudnorm=I={lufs}:TP={tp - 0.3}:LRA=11:print_format=json', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    m = _j.loads(r[r.rfind('{'):r.rfind('}') + 1])
+    af = (f"loudnorm=I={lufs}:TP={tp - 0.3}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', picture, '-i', mix_wav, '-af', af,
                     '-ar', '48000', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out],
                    check=True)
     print('built', out)

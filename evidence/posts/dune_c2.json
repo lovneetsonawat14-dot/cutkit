@@ -1,0 +1,38 @@
+{
+ "post_id": null,
+ "job": "jobs/dune_c2/job.py",
+ "built": "2026-12-05",
+ "duration_s": 17.27,
+ "concept": "What if Paul was never born? (alternate timeline) -> you survive it alone, fully offline -> And the sandworm always comes",
+ "techniques": {
+  "impact-open": 0.0,
+  "word-onset-captions": "all text (r09 layout, fitted to 9:16)",
+  "cut-early-on-hits": [
+   2.13,
+   3.23,
+   4.33
+  ],
+  "silence-punctuation": [
+   11.38,
+   11.63
+  ],
+  "zoom-through": [
+   11.63,
+   13.7
+  ],
+  "seamless-loop": "mouth -> worm"
+ },
+ "gate": "PASS (I -14.0, TP -1.3, no black/freeze/silence, no HUD, safe zones clear)",
+ "facts_checked": [
+  "Jessica obeys the Bene Gesserit, has a daughter (Ariste); Paul never born",
+  "Duke Leto survives",
+  "no Lisan al-Gaib",
+  "single-player fully offline since patch 1.5.20.0"
+ ],
+ "sources": [
+  "gp 15.0-16.1, 36.2-37.3, 42.2-43.6, 28.05-29.0, 63.75-68.4, 398.7-404.6",
+  "acc 59.25-61.39 (strobe frames flow-filled), 6.98-7.68",
+  "crt_ins 0.07-11.4, 152.67-158"
+ ],
+ "metrics_48h": null
+}

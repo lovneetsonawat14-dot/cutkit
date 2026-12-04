@@ -32,13 +32,14 @@ def clean(w): return re.sub(r"[^A-Za-z0-9'’?!]", '', w).upper().replace('’',
 
 
 def units(words):
-    """merge a lone I with the next word; unit = dict(text, t, end, syl=[(chunk, t)], words)"""
+    """merge a lone I (r09) - and by the same logic a lone article A - with the next word; unit = dict(text, t, end, syl, raw)"""
     U, i = [], 0
     while i < len(words):
         w = words[i]
-        if clean(w['word']).strip('?!') == 'I' and i + 1 < len(words) and words[i + 1]['t'] - w['t'] < 0.6:
+        if clean(w['word']).strip('?!') in ('I', 'A') and i + 1 < len(words) and words[i + 1]['t'] - w['t'] < 0.6:
             n = words[i + 1]
-            U.append(dict(text='I ' + clean(n['word']), t=n['t'], end=n.get('end', n['t'] + .3), syl=[('I ' + clean(n['syl'][0][0]), n['t'])] +
+            L = clean(w['word']).strip('?!')
+            U.append(dict(text=L + ' ' + clean(n['word']), t=n['t'], end=n.get('end', n['t'] + .3), syl=[(L + ' ' + clean(n['syl'][0][0]), n['t'])] +
                           [(clean(c), t) for c, t in n['syl'][1:]], raw=n['word'])); i += 2
         else:
             U.append(dict(text=clean(w['word']), t=w['t'], end=w.get('end', w['t'] + .3), syl=[(clean(c), t) for c, t in w.get('syl', [(w['word'], w['t'])])], raw=w['word'])); i += 1
@@ -81,21 +82,38 @@ class Kinetic:
     def cap_font(self, spec, cap_px):
         f = self.font(spec, 100); b = f.getbbox('H'); return self.font(spec, 100 * cap_px / (b[3] - b[1]))
 
-    def _layout(self, b):
-        """static layout (final state of the block): items = [dict(unit, role, x, y, font, px, track)]"""
-        s = self.s; U = b['units']; n = len(U)
-        is_hero = n >= 2 and U[-1]['text'].split()[-1].lower().strip('?!') not in SMALL
+    def _layout(self, b, margin=0.06, right=0.83):
+        """lay the block out; if it overflows the frame (vertical 9:16 has 1/3 the width r09 had), shrink every size
+        uniformly until it fits inside [margin, right] of the width (right 0.83: Shorts/Reels put their buttons in the
+        right ~13 % of a 9:16 frame, and pop + tracking add ~3 %; for landscape frames the right limit relaxes to 1 - margin)"""
+        if self.W >= self.H: right = 1 - margin
+        self.right = right
+        f = 1.0
+        for _ in range(12):
+            items = self._layout_at(b, f)
+            x0 = min(it['x'] for it in items); x1 = max(it['x'] + it['w'] for it in items)
+            lo, hi = margin * self.W, right * self.W
+            if x0 >= lo - 1 and x1 <= hi + 1: break
+            f *= min(0.97, (hi - lo) / max(1.0, x1 - x0))
+        if x0 < lo:                                                   # shift right if the hero hangs off the left edge
+            for it in items: it['x'] += lo - x0
+        b['items'] = items; b['scale'] = f
+
+    def _layout_at(self, b, f):
+        """static layout at size factor f: items = [dict(unit, role, x, y, font, w, track)]"""
+        s = self.s * f; U = b['units']; n = len(U)
+        is_hero = n >= 2 and U[-1]['text'].split()[-1].lower().strip('?!.') not in SMALL
         body = U[:-1] if is_hero else U
         line1, stack = body[:2], body[2:]
         x0, y0 = self.anchor[0] * self.W, self.anchor[1] * self.H; items = []
         f1 = self.cap_font(self.heavy, self.k_line * s); gap = 0.22 * f1.size; x = x0
-        asc = f1.getbbox('H')[1]                                  # draw y so the cap top sits at y0
+        asc = f1.getbbox('H')[1]
         for u in line1:
             w = f1.getlength(u['text']); items.append(dict(u=u, role='line', x=x, y=y0 - asc, font=f1, w=w, track=0)); x += w + gap
         right = x - gap; ybot = y0 + self.k_line * s
         if stack:
             fs = self.cap_font(self.heavy, self.k_small * s); asc_s = fs.getbbox('H')[1]; caps = self.k_small * s
-            sx, sy = x0 - 0.096 * s, ybot + 0.035 * s; sw = 0; stack_top = sy
+            sx, sy = max(x0 - 0.096 * s, 0.06 * self.W), ybot + 0.035 * s; sw = 0; stack_top = sy
             for u in stack:
                 w = fs.getlength(u['text']); items.append(dict(u=u, role='small', x=sx, y=sy - asc_s, font=fs, w=w, track=0)); sw = max(sw, w); sy += caps * 1.22
             stack_bot = sy - caps * 0.22
@@ -104,12 +122,14 @@ class Kinetic:
             if stack:
                 fh = self.cap_font(self.hero, self.k_stack_hero * (stack_bot - stack_top)); hx = sx + sw + 0.025 * s; top = stack_top
             else:
-                fh = self.cap_font(self.hero, self.k_hero * s); hx = x0 - 0.137 * s; top = ybot + 0.03 * s
+                fh = self.cap_font(self.hero, self.k_hero * s); hx = max(x0 - 0.137 * s, 0.06 * self.W); top = ybot + 0.03 * s
             asc_h = fh.getbbox('H')[1]; nat = fh.getlength(full)
-            # justify: the hero's right edge lands 0.03 s past line 1's right edge (r09: YIELDED +0.018 s, SEE +0.07 s)
-            track = max(0.0, min(0.35 * fh.size, (right + 0.03 * s - hx - nat) / max(1, len(full) - 1)))
+            # justify: the hero's right edge lands 0.03 s past line 1's right edge (r09: YIELDED +0.018 s, SEE +0.07 s),
+            # never wider than the frame allows
+            target = min(right + 0.03 * s, getattr(self, 'right', 0.94) * self.W)
+            track = max(0.0, min(0.35 * fh.size, (target - hx - nat) / max(1, len(full) - 1)))
             items.append(dict(u=u, role='hero', x=hx, y=top - asc_h, font=fh, w=nat + track * (len(full) - 1), track=track))
-        b['items'] = items
+        return items
 
     # ---------- tracking ----------
     def track(self, frames, cut_frames=(), roi=(0.35, 0.05, 0.85, 0.95)):
@@ -120,10 +140,13 @@ class Kinetic:
             out.append(tr.step(fr, cut=(k in cuts) or k == 0) * (self.W / fr.shape[1]))
         self.offsets = np.array(out)
 
-    def _off(self, t, t0):
+    def _off(self, t, t0, clamp=0.035):
+        """subject-follow offset since the phrase began, clamped to +-clamp*s (r09's block travels ~0.05 of its frame height
+        over a phrase; on fast vertical footage an unclamped track walks the text off the frame)"""
         if self.offsets is None: return np.zeros(2)
         k = int(np.clip(round(t * self.fps), 0, len(self.offsets) - 1)); k0 = int(np.clip(round(t0 * self.fps), 0, len(self.offsets) - 1))
-        return self.offsets[k] - self.offsets[k0]
+        lim = clamp * self.s
+        return np.clip(self.offsets[k] - self.offsets[k0], -lim, lim)
 
     # ---------- drawing ----------
     def active(self, t): return [b for b in self.blocks if b['t0'] <= t < b['t1']]
