@@ -149,5 +149,22 @@
    "geo": "US 30, IN 14, PH 5"
   }
  ],
- "read_note": "baseline posts read since-published (10-18 days); Dune at ~26 h. Stayed-to-watch is a rate, so comparable, but early audiences differ."
+ "read_note": "baseline posts read since-published (10-18 days); Dune at ~26 h. Stayed-to-watch is a rate, so comparable, but early audiences differ.",
+ "metrics_recheck_2026-12-05T02:47+05:30": {
+  "views_lifetime": 1102,
+  "views_48h": 1104,
+  "stayed_pct": 40.4,
+  "likes": 10,
+  "watch_time_h": 1.8,
+  "avg_view_duration_s": 11,
+  "traffic": {
+   "shorts_feed": "~1.0K",
+   "other_features": 22,
+   "other": 19
+  },
+  "daily": "all views on Dec 3; ~0 since - the feed tested it once and stopped distributing",
+  "retention_curve": "not enough data",
+  "geography": "rows withheld by YouTube (privacy threshold); total only",
+  "gate": "FAIL overlay: game HUD (L1/R1 ability icons, threat arc) visible 12.9-18.8 s"
+ }
 }
