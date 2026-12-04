@@ -399,6 +399,17 @@
   how: qc.cut_strips(tl, video) - review every transition before delivery
   fails: n/a
   source: self-review loop
+- id: ship-gate
+  name: Ship gate - PASS/FAIL on the exact upload file
+  job: floor
+  kind: qc
+  status: TESTED
+  how: 'python -m cutkit.gate final.mp4 --allow-black ... --ignore <caption regions>: format, loudness -14+-1 / TP<=-1, black >0.2 s,
+    freeze >0.4 s, silence >0.35 s, static burned-in overlay per shot (HUD/watermark), hook, OCR in platform UI zones; writes
+    contact.jpg, cuts.jpg, overlay.png, gate.json'
+  fails: intentional holds/blacks must be declared or they fail
+  source: 'planted-fault test on Dune v2 (+5 dB, 1 s freeze, 0.5 s black, 0.6 s dropout, fake minimap/HUD): all 6 caught; the
+    shipped Dune Cut #1 FAILS overlay - game HUD (L1/R1 ability icons) visible 12.9-18.8 s'
 - id: qc-energy
   name: Energy / loudness / dead-air check
   job: floor
@@ -408,22 +419,32 @@
   fails: n/a
   source: Dune v2 QC
 - id: word-onset-captions
-  name: Captions that land on the syllable (word-by-word, size = emphasis)
+  name: Captions that land on the syllable (word-by-word, size = emphasis, rides the subject)
   job: hold
   kind: text
-  status: SPEC
-  how: word times from the vocal stem onsets (audio-separator UVR stem + librosa onsets), snap each word to its onset minus 0-1 frame; main words ~16-17% of frame height, connective words ~8-9%, the emphasis
-    word back to ~18% in a second style/colour; build up 2-3 lines, then clear
-  fails: busy frames where the text covers faces; long sentences (the build-up gets unreadable past ~5 words)
-  source: 'r09 Black Panther: 7/9 words within +-60 ms of the vocal onset (median |offset| ~40 ms, 1 frame at 25 fps)'
+  status: TESTED
+  how: 'align.align_v2 (Parakeet-TDT words + two-band vocal-stem onsets [voiced 80-3500 Hz, fricative 3.5-8 kHz] + monotonic DP)
+    -> kinetic.Kinetic. Rules measured on r09: a lone I joins the next word and lands on THAT word; break on a 0.35 s gap /
+    sentence end / 5 words; hold 0.5 s. Line 1 = first <=2 units, Archivo 900/64 white; words between line 1 and the hero
+    stack small (half size) 0.096 s left of line 1; hero = last content word, Poppins Medium in an accent colour, letter-spaced
+    so its right edge lands just past line 1 (one justified shape); pop 1.05->1.00 over 0.2 s; block tracked to the subject
+    (Lucas-Kanade on a subject ROI, reset at cuts).'
+  fails: 'dialogue stems: timing only matches raw ASR there (held-out r12 61 % within +-60 ms); busy frames where text covers
+    faces; >5-word lines'
+  source: 'r09/r03/r12 frame-OCR onsets (36 events). Sung r09: 82 % within +-60 ms, median 25 ms (ASR alone 50 %, nearest-onset
+    snap 60 %). Pooled 69 %, median 40 ms. Held-out dialogue r12: 61 % (= ASR). Size match vs r09 OCR heights within 3-6 %
+    (line .152-.161 vs .148-.169 H, hero .163-.193 vs .169-.194, small .076-.081 vs .078-.087). Tracking: r09 captions follow
+    the subject, corr(y) 0.997, 2-3 px RMS of 720 (static would be 33 px; following the background 20-28 px). Test: refs/2026-12-05/captions/'
 - id: type-on-reveal
-  name: Letter-by-letter type-on for the emphasis word
+  name: Syllable reveal for the hero word (YIEL -> YIELDED)
   job: hold
   kind: text
-  status: SPEC
-  how: reveal the word left to right over ~8 frames (0.32 s at 25 fps) while the rest of the line is already up
+  status: TESTED
+  how: kinetic.Kinetic draws the hero as the prefix up to the latest syllable that has started (align.syllables + the strongest
+    onsets inside the word); a 1-syllable hero just pops
   fails: more than one per line
-  source: r09 'YIELDED' 5.40-5.72 s
+  source: 'r09: YIEL at 5.40 s = 1st sung syllable, YIELDED at 5.72 s = onset of "-ded" (ours 5.755, +35 ms). Earlier SPEC called
+    this a letter type-on; the frame OCR shows it is per syllable'
 - id: cut-on-motion
   name: Cut while the move is still accelerating (momentum across the cut)
   job: hold

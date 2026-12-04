@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 37, SPEC 16, TESTED 1 (of 54)
+Totals: BUILT 37, SPEC 14, TESTED 4 (of 55)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -42,8 +42,8 @@ Totals: BUILT 37, SPEC 16, TESTED 1 (of 54)
 | `continuous-score` | One continuous score with automation, jump to the next hit | sound | BUILT | Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds | when the track has no usable hits - pick another track |  |
 | `reverse-suck` | Reverse-cymbal suck into a cut | sound | BUILT | sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut | more than 3 per edit |  |
 | `muffle-slowmo` | Muffle the score in slow motion / underground | sound | BUILT | Mixer.muffle(env, 520) + gain env; heartbeat on top | dialogue-led moments |  |
-| `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis) | text | SPEC | word times from the vocal stem onsets (audio-separator UVR stem + librosa onsets), snap each word to its onset minus 0-1 frame; main words ~16-17% of frame height, connective words ~8-9%, the emphasis word back to ~18% in a second style/colour; build up 2-3 lines, then clear | busy frames where the text covers faces; long sentences (the build-up gets unreadable past ~5 words) |  |
-| `type-on-reveal` | Letter-by-letter type-on for the emphasis word | text | SPEC | reveal the word left to right over ~8 frames (0.32 s at 25 fps) while the rest of the line is already up | more than one per line |  |
+| `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis, rides the subject) | text | TESTED | align.align_v2 (Parakeet-TDT words + two-band vocal-stem onsets [voiced 80-3500 Hz, fricative 3.5-8 kHz] + monotonic DP) -> kinetic.Kinetic. Rules measured on r09: a lone I joins the next word and lands on THAT word; break on a 0.35 s gap / sentence end / 5 words; hold 0.5 s. Line 1 = first <=2 units, Archivo 900/64 white; words between line 1 and the hero stack small (half size) 0.096 s left of line 1; hero = last content word, Poppins Medium in an accent colour, letter-spaced so its right edge lands just past line 1 (one justified shape); pop 1.05->1.00 over 0.2 s; block tracked to the subject (Lucas-Kanade on a subject ROI, reset at cuts). | dialogue stems: timing only matches raw ASR there (held-out r12 61 % within +-60 ms); busy frames where text covers faces; >5-word lines |  |
+| `type-on-reveal` | Syllable reveal for the hero word (YIEL -> YIELDED) | text | TESTED | kinetic.Kinetic draws the hero as the prefix up to the latest syllable that has started (align.syllables + the strongest onsets inside the word); a 1-syllable hero just pops | more than one per line |  |
 | `cut-on-motion` | Cut while the move is still accelerating (momentum across the cut) | editorial | SPEC | end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving | dialogue beats; reads as nervous if every cut does it |  |
 | `silence-punctuation` | Full music stops between lines (silence as punctuation) | sound | SPEC | drop the music bus 30+ dB for 0.2-2 s between VO lines or before a reveal; the next line/hit enters on clean silence | music-led edits where the groove is the hook |  |
 
@@ -82,5 +82,6 @@ Totals: BUILT 37, SPEC 16, TESTED 1 (of 54)
 | `upscale-soft-sources` | Upscale soft sources before reframing | picture | SPEC | Real-ESRGAN x2 on 720p sources before the 9:16 crop (Bentley 'blurry shots') | faces can get waxy - check at phone size |  |
 | `stems-demucs` | Cleaner stem separation (Demucs htdemucs_ft) | sound | SPEC | separate VO/music/effects from trailers before cutting; compare against UVR MDX stems | cost only |  |
 | `qc-cut-strips` | Cut strips - 5 frames around every cut | qc | BUILT | qc.cut_strips(tl, video) - review every transition before delivery | n/a |  |
+| `ship-gate` | Ship gate - PASS/FAIL on the exact upload file | qc | TESTED | python -m cutkit.gate final.mp4 --allow-black ... --ignore <caption regions>: format, loudness -14+-1 / TP<=-1, black >0.2 s, freeze >0.4 s, silence >0.35 s, static burned-in overlay per shot (HUD/watermark), hook, OCR in platform UI zones; writes contact.jpg, cuts.jpg, overlay.png, gate.json | intentional holds/blacks must be declared or they fail |  |
 | `qc-energy` | Energy / loudness / dead-air check | qc | BUILT | qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence | n/a |  |
 | `heavy-ease-moves` | Designed moves with a heavy ease-in-out | picture | SPEC | cubic-bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1) | footage camera moves (those are the camera's own motion, linear) |  |

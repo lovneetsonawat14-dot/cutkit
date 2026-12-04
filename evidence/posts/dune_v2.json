@@ -1,9 +1,9 @@
 {
- "post_id": "TBD_dune-v2",
+ "post_id": "AJlYX3a9oPI",
  "lane": "cut_to_suspense",
  "platform": "youtube",
- "url": null,
- "posted_at": null,
+ "url": "https://youtube.com/shorts/AJlYX3a9oPI",
+ "posted_at": "2026-12-04",
  "campaign": "dune-awakening",
  "edit": "jobs/dune_v2",
  "duration_s": 32.7,
@@ -78,11 +78,76 @@
   }
  ],
  "metrics_48h": {
-  "views": null,
-  "stayed_pct": null,
-  "avg_pct_viewed": null,
-  "shares": null,
-  "likes": null
+  "read_at": "2026-12-05T02:12+05:30 (~26 h)",
+  "views": 1104,
+  "unique_viewers": 458,
+  "stayed_pct": 40.4,
+  "swiped_pct": 59.6,
+  "watch_time_h": 1.8,
+  "avg_view_s": 5.9,
+  "likes": 10,
+  "subs": 0,
+  "traffic": {
+   "shorts_feed": 1000,
+   "other_yt": 22,
+   "other": 19
+  },
+  "device": {
+   "mobile": 82.0,
+   "computer": 13.4,
+   "tablet": 2.9,
+   "tv": 1.6
+  },
+  "geo": "not enough data yet",
+  "retention": "not enough data yet"
  },
- "retention": []
+ "retention": [],
+ "channel_baseline": [
+  {
+   "id": "wxC4WnRnb1s",
+   "title": "Doomsday Stolen Lives",
+   "dur": 45,
+   "views": 1654,
+   "stayed": 70.6,
+   "avg_view_s": 19.4,
+   "geo": "US 42, IN 15, PH 5"
+  },
+  {
+   "id": "W5LXzwq-kmU",
+   "title": "Dune vs Doomsday IMAX",
+   "dur": 36,
+   "views": 1459,
+   "stayed": 71.0,
+   "avg_view_s": 16.5,
+   "geo": "IN 37, US 15, PH 3"
+  },
+  {
+   "id": "OSVnbDtZTc0",
+   "title": "3 Body Problem S2",
+   "dur": 29,
+   "views": 1529,
+   "stayed": 56.7,
+   "avg_view_s": 8.0,
+   "geo": "US 26, IN 8, UK 3"
+  },
+  {
+   "id": "GmzBAadYIX8",
+   "title": "Squatter Hunter 2",
+   "dur": 29,
+   "views": 1418,
+   "stayed": 48.2,
+   "avg_view_s": 10.4,
+   "geo": "US 26, CA 6, IN 4"
+  },
+  {
+   "id": "kKfSaoX-Cls",
+   "title": "RDJ Doom trap",
+   "dur": 27,
+   "views": 1181,
+   "stayed": 46.3,
+   "avg_view_s": 10.1,
+   "geo": "US 30, IN 14, PH 5"
+  }
+ ],
+ "read_note": "baseline posts read since-published (10-18 days); Dune at ~26 h. Stayed-to-watch is a rate, so comparable, but early audiences differ."
 }

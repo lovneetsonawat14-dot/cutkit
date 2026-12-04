@@ -13,3 +13,4 @@ transnetv2-pytorch
 audio-separator[cpu]
 audioread
 matplotlib
+sherpa-onnx
