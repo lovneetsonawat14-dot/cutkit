@@ -143,6 +143,20 @@ class Mixer:
         x = self.load(path)[self.T(src_a):self.T(src_a) + self.T(t1 - t0)].copy()
         self.put('music', self.fade(x, fi, fo), t0, gain)
 
+    def dropout(self, t, dur=0.25, depth_db=-30.0, fall=0.004, rise=0.003, bus='music'):
+        """silence as punctuation: pull a bus (or a single stem bus) down depth_db for dur s from t, raised-cosine edges.
+        r04 instrumental stem (refs/2026-12-05/r04_dropouts.json): 0.12-0.34 s, 12-36 dB deep (median 18), re-entry hard
+        (median 8 ms) so the next hit lands on clean silence; fall either hard (1-4 ms) or a short tail (40-55 ms)."""
+        tt = self.tt; g = np.ones(self.N, np.float32); lo = db(depth_db)
+        def rc(u): return 0.5 - 0.5 * np.cos(np.pi * np.clip(u, 0, 1))
+        a, b = t, t + dur
+        m = (tt >= a - fall) & (tt <= b + rise)
+        e = np.minimum(1 - rc((tt[m] - (a - fall)) / max(fall, 1e-4)), rc((tt[m] - b) / max(rise, 1e-4)))
+        e = np.where((tt[m] >= a) & (tt[m] <= b), 0.0, e)
+        g[m] = lo + (1 - lo) * e
+        self.bus[bus] *= g[:, None]
+        return self
+
     def muffle(self, env, fc=520, bus='music'):
         """blend toward a low-passed copy where env (0..1) is up: 'felt through the ground', slow-mo, underwater"""
         m = self.bus[bus]; e = env[:, None]

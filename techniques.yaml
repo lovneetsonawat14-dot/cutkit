@@ -457,15 +457,15 @@
   name: Designed moves with a heavy ease-in-out
   job: floor
   kind: picture
-  status: SPEC
-  how: cubic-bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1)
+  status: TESTED
+  how: picture.HEAVY_EASE = cubic_bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1)
   fails: footage camera moves (those are the camera's own motion, linear)
-  source: 'r11 Spark product film: 22 complete moves, speed peak at 0.50, median 0.64 s'
+  source: 'r11 Spark product film: 22 complete moves, speed peak at 0.50, median 0.64 s; parity with Chrome Web Animations: max diff 5e-7'
 - id: silence-punctuation
   name: Full music stops between lines (silence as punctuation)
   job: hold
   kind: sound
-  status: SPEC
-  how: drop the music bus 30+ dB for 0.2-2 s between VO lines or before a reveal; the next line/hit enters on clean silence
+  status: TESTED
+  how: Mixer.dropout(t, 0.25, depth_db=-30) - drop the music bus 30+ dB for 0.2-2 s between VO lines or before a reveal; the next line/hit enters on clean silence
   fails: music-led edits where the groove is the hook
-  source: 'r04 Lovable ad: 18 dropouts of 15-35 dB'
+  source: 'r04 Lovable ad: 18 dropouts of 15-35 dB; instrumental stem edges measured (refs/2026-12-05/r04_dropouts.json): 0.12-0.34 s, median 18 dB, hard re-entry; ours 30.0 dB x 250 ms, edges < 3 dB HF (click-free)'

@@ -128,10 +128,25 @@ class Kinetic:
     # ---------- drawing ----------
     def active(self, t): return [b for b in self.blocks if b['t0'] <= t < b['t1']]
 
-    def draw(self, img, t):
+    def draw(self, img, t, shutter=0.0, samples=5):
+        """shutter > 0: AE-style layer motion blur - average `samples` sub-frame renders over shutter/fps s (0.5 = 180 deg)"""
+        if shutter > 0 and self.active(t):
+            H, W = img.shape[:2]; acc = np.zeros((H, W, 4), np.float32)
+            # adaptive sample count (same rule as zoom_blur_frame): <= 1.5 px between sub-frames, else the copies show as steps
+            ends = [self._layer(t + o * shutter / self.fps, W, H)[..., 3] for o in (-0.5, 0.5)]
+            bb = [cv2.boundingRect((e > 8).astype(np.uint8)) for e in ends]
+            span = max(abs(bb[0][0] - bb[1][0]), abs(bb[0][1] - bb[1][1]), abs(bb[0][0] + bb[0][2] - bb[1][0] - bb[1][2]), abs(bb[0][1] + bb[0][3] - bb[1][1] - bb[1][3]))
+            samples = int(min(64, max(samples, np.ceil(span / 1.5) + 1)))
+            for k in range(samples):
+                acc += self._layer(t + (k / (samples - 1) - 0.5) * shutter / self.fps, W, H).astype(np.float32)
+            return self._comp(img, (acc / samples).astype(np.uint8))
         A = self.active(t)
         if not A: return img
         H, W = img.shape[:2]
+        return self._comp(img, self._layer(t, W, H))
+
+    def _layer(self, t, W, H):
+        A = self.active(t)
         txt = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(txt)
         for b in A:
             ox, oy = self._off(t, b['t0'])
@@ -155,11 +170,14 @@ class Kinetic:
                 x = cx - full_w / 2; y = cy - f.size * 0.6
                 for ch in shown:
                     d.text((x, y), ch, font=f, fill=(*col, 255)); x += f.getlength(ch) + tr
-        a = np.array(txt)[..., 3]
+        return np.array(txt)
+
+    def _comp(self, img, layer):
+        a = layer[..., 3]
         sh = cv2.GaussianBlur(a, (0, 0), 0.008 * self.s); dx, dy = int(0.004 * self.s), int(0.006 * self.s)
         sh = np.roll(np.roll(sh, dy, 0), dx, 1).astype(np.float32) / 255 * 0.55
         out = img.astype(np.float32) * (1 - sh[..., None])
-        rgb = cv2.cvtColor(np.array(txt)[..., :3], cv2.COLOR_RGB2BGR).astype(np.float32); al = a.astype(np.float32)[..., None] / 255
+        rgb = cv2.cvtColor(np.ascontiguousarray(layer[..., :3]), cv2.COLOR_RGB2BGR).astype(np.float32); al = a.astype(np.float32)[..., None] / 255
         out = out * (1 - al) + rgb * al
         return np.clip(out, 0, 255).astype(np.uint8)
 

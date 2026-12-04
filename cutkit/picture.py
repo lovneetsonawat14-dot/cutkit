@@ -11,6 +11,27 @@ def ease(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
 def ease_out(u): u = np.clip(u, 0, 1); return 1 - (1 - u) ** 3
 
 
+def cubic_bezier(x1, y1, x2, y2):
+    """CSS / GSAP / AE-graph-editor cubic-bezier timing function: returns f(u) -> eased progress. Same maths as the browser
+    (solve x(s) = u for s by Newton with bisection fallback, return y(s)), so Python and HTML/GSAP renders agree."""
+    cx, bx = 3 * x1, 3 * (x2 - x1) - 3 * x1; ax = 1 - cx - bx
+    cy, by = 3 * y1, 3 * (y2 - y1) - 3 * y1; ay = 1 - cy - by
+    X = lambda s: ((ax * s + bx) * s + cx) * s; dX = lambda s: (3 * ax * s + 2 * bx) * s + cx; Y = lambda s: ((ay * s + by) * s + cy) * s
+    def f(u):
+        u = np.clip(np.asarray(u, np.float64), 0, 1); s = u.copy()
+        for _ in range(8):
+            d = dX(s); ok = np.abs(d) > 1e-7; s = np.where(ok, s - (X(s) - u) / np.where(ok, d, 1), s)
+        lo, hi = np.zeros_like(u), np.ones_like(u); s = np.clip(s, 0, 1)
+        for _ in range(30):                               # bisection polish (guarantees monotone, exact to ~1e-9)
+            m = X(s) < u; lo = np.where(m, s, lo); hi = np.where(m, hi, s)
+            bad = np.abs(X(s) - u) > 1e-7; s = np.where(bad, (lo + hi) / 2, s)
+        return Y(s)
+    return f
+
+
+HEAVY_EASE = cubic_bezier(0.70, 0.18, 0.35, 0.92)   # r11 measured: 22 moves, speed peak at 0.50, median 0.64 s
+
+
 # ---------------- source probing / loading ----------------
 _probe = {}
 def probe(path):
