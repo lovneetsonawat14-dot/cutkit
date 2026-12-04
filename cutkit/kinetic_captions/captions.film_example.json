@@ -1,0 +1,738 @@
+{
+ "fps": 23.976023976023978,
+ "total": 558,
+ "groups": [
+  {
+   "id": "g01",
+   "t0": 0,
+   "t1": 2.759,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "looking",
+       "t": 0.0
+      },
+      {
+       "text": "for",
+       "t": 0.009
+      },
+      {
+       "text": "a",
+       "t": 0.379
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "MANSION",
+       "t": 0.639
+      }
+     ]
+    },
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "for",
+       "t": 0.699
+      },
+      {
+       "text": "a",
+       "t": 1.229
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "RAP",
+       "t": 1.499
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "VIDEO",
+       "t": 1.859
+      }
+     ]
+    }
+   ],
+   "ax": 0.64,
+   "ay": 0.6323,
+   "ry": -19.5,
+   "rz": -2,
+   "scale": 0.747,
+   "final": false,
+   "align": "right"
+  },
+  {
+   "id": "g03a",
+   "t0": 2.699,
+   "t1": 3.119,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "RAPPER",
+       "t": 2.739
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6943,
+   "ry": -15.0,
+   "rz": -2,
+   "scale": 0.92,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g03b",
+   "t0": 3.059,
+   "t1": 4.458,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "and",
+       "t": 3.099
+      },
+      {
+       "text": "so",
+       "t": 3.199
+      },
+      {
+       "text": "we",
+       "t": 3.549
+      },
+      {
+       "text": "was",
+       "t": 3.609
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "WONDERING",
+       "t": 3.939
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7038,
+   "ry": -15.0,
+   "rz": -2,
+   "scale": 0.896,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g05",
+   "t0": 4.539,
+   "t1": 5.789,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "if",
+       "t": 4.579
+      },
+      {
+       "text": "maybe",
+       "t": 4.639
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "WE",
+       "t": 5.209
+      },
+      {
+       "text": "COULD",
+       "t": 5.269
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7021,
+   "ry": -15.0,
+   "rz": -1,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g06a",
+   "t0": 5.729,
+   "t1": 6.429,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "take",
+       "t": 5.769
+      },
+      {
+       "text": "a",
+       "t": 5.829
+      },
+      {
+       "text": "look",
+       "t": 5.889
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "AT",
+       "t": 6.099
+      },
+      {
+       "text": "YOUR",
+       "t": 6.409
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7024,
+   "ry": 15.0,
+   "rz": 2,
+   "scale": 0.986,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g06b",
+   "t0": 6.369,
+   "t1": 6.818,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "MANSION",
+       "t": 6.409
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6984,
+   "ry": 15.0,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g07",
+   "t0": 6.758,
+   "t1": 8.768,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "God,",
+       "t": 6.798
+      },
+      {
+       "text": "I",
+       "t": 7.709
+      },
+      {
+       "text": "don't",
+       "t": 7.909
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "KNOW",
+       "t": 8.129
+      }
+     ]
+    }
+   ],
+   "ax": 0.52,
+   "ay": 0.5,
+   "ry": -18.0,
+   "rz": -2,
+   "scale": 0.85,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g08",
+   "t0": 9.449,
+   "t1": 10.802,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "how",
+       "t": 9.489
+      },
+      {
+       "text": "much",
+       "t": 9.549
+      },
+      {
+       "text": "are",
+       "t": 9.619
+      },
+      {
+       "text": "you",
+       "t": 9.679
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "PAYING",
+       "t": 9.949
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "FIRST",
+       "t": 10.259
+      },
+      {
+       "text": "OF",
+       "t": 10.36
+      },
+      {
+       "text": "ALL?",
+       "t": 10.52
+      }
+     ]
+    }
+   ],
+   "ax": 0.52,
+   "ay": 0.5,
+   "ry": 18.0,
+   "rz": 2,
+   "scale": 0.85,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g09",
+   "t0": 11.209,
+   "t1": 12.518,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "how",
+       "t": 11.249
+      },
+      {
+       "text": "much",
+       "t": 11.309
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "MONEY",
+       "t": 11.369
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "IS",
+       "t": 11.669
+      },
+      {
+       "text": "IT?",
+       "t": 11.949
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6531,
+   "ry": -18.0,
+   "rz": -2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g10",
+   "t0": 12.685,
+   "t1": 13.885,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "uh,",
+       "t": 12.725
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "A",
+       "t": 12.885
+      },
+      {
+       "text": "MILLION.",
+       "t": 13.045
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6615,
+   "ry": 16.5,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g11",
+   "t0": 13.825,
+   "t1": 15.185,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "I'll",
+       "t": 13.865
+      },
+      {
+       "text": "give",
+       "t": 14.245
+      },
+      {
+       "text": "you",
+       "t": 14.595
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "A",
+       "t": 14.655
+      },
+      {
+       "text": "DEPOSIT",
+       "t": 14.715
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6615,
+   "ry": -18.0,
+   "rz": -2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g12",
+   "t0": 15.125,
+   "t1": 15.933,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "RIGHT",
+       "t": 15.165
+      },
+      {
+       "text": "NOW.",
+       "t": 15.485
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6615,
+   "ry": 18.0,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g13",
+   "t0": 16.46,
+   "t1": 17.483,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "just",
+       "t": 16.5
+      },
+      {
+       "text": "for",
+       "t": 16.56
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "YOUR",
+       "t": 16.54
+      },
+      {
+       "text": "TIME.",
+       "t": 16.84
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6615,
+   "ry": -16.5,
+   "rz": -1,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g14",
+   "t0": 17.423,
+   "t1": 18.81,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "and",
+       "t": 17.463
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "LETTING",
+       "t": 17.523
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "US",
+       "t": 18.083
+      },
+      {
+       "text": "IN.",
+       "t": 18.223
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6615,
+   "ry": 16.5,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g15",
+   "t0": 18.811,
+   "t1": 19.67,
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "oh,",
+       "t": 18.851
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "GOD.",
+       "t": 19.241
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6818,
+   "ry": -16.5,
+   "rz": -2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g16",
+   "t0": 19.711,
+   "t1": 20.473,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "FINE.",
+       "t": 19.751
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "FINE.",
+       "t": 20.011
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.6831,
+   "ry": 16.5,
+   "rz": 2,
+   "scale": 0.699,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g17",
+   "t0": 20.784,
+   "t1": 21.473,
+   "lines": [
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "I'M",
+       "t": 20.824
+      },
+      {
+       "text": "SURE.",
+       "t": 20.884
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7469,
+   "ry": -16.5,
+   "rz": -2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g18",
+   "t0": 21.904,
+   "t1": 22.454,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "WHO",
+       "t": 21.944
+      },
+      {
+       "text": "ISN'T?",
+       "t": 22.004
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7354,
+   "ry": 16.5,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center"
+  },
+  {
+   "id": "g19",
+   "t0": 22.394,
+   "t1": 23.273,
+   "lines": [
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "I",
+       "t": 22.434
+      },
+      {
+       "text": "KNOW.",
+       "t": 22.684
+      }
+     ]
+    }
+   ],
+   "ax": 0.5,
+   "ay": 0.7496,
+   "ry": -15.0,
+   "rz": -1,
+   "scale": 0.624,
+   "final": true,
+   "align": "center"
+  }
+ ]
+}

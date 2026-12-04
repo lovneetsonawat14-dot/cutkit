@@ -1,0 +1,7 @@
+work/
+*.npy
+*.mp4
+*.m4a
+__pycache__/
+cutkit/asr/asr/
+evidence/report.json

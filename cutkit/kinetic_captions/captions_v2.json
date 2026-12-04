@@ -1,0 +1,119 @@
+{
+ "fps": 23.976023976023978,
+ "total": 150,
+ "groups": [
+  {
+   "id": "g1",
+   "t0": 0.28,
+   "t1": 1.8,
+   "ax": 0.5,
+   "ay": 0.145,
+   "ry": -12,
+   "rz": -1.5,
+   "scale": 1.05,
+   "final": false,
+   "align": "center",
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "I've always",
+       "t": 0.31
+      },
+      {
+       "text": "wanted",
+       "t": 1.0
+      }
+     ]
+    },
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "a Bentley",
+       "t": 1.42
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "t0": 1.82,
+   "t1": 3.4,
+   "ax": 0.5,
+   "ay": 0.765,
+   "ry": 14,
+   "rz": 1.5,
+   "scale": 0.88,
+   "final": false,
+   "align": "center",
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "ever since",
+       "t": 1.8
+      },
+      {
+       "text": "I can",
+       "t": 2.15
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "REMEMBER",
+       "t": 2.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "t0": 3.84,
+   "t1": 5.55,
+   "ax": 0.5,
+   "ay": 0.2,
+   "ry": -15,
+   "rz": -1.5,
+   "scale": 1.0,
+   "final": false,
+   "align": "center",
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "I've always",
+       "t": 3.86
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "WANTED A",
+       "t": 4.16
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "BENTLEY",
+       "t": 4.42
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

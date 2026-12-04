@@ -1,0 +1,8 @@
+numpy
+scipy
+opencv-python-headless
+pillow
+soundfile
+pedalboard==0.9.26
+pyyaml
+librosa

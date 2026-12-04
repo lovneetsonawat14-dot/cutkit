@@ -1,0 +1,123 @@
+{
+ "fps": 24,
+ "total": 132,
+ "groups": [
+  {
+   "id": "g1",
+   "t0": 0.2,
+   "t1": 2.1,
+   "ax": 0.5,
+   "ay": 0.5,
+   "ry": -15,
+   "rz": -2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center",
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "this is",
+       "t": 0.24
+      },
+      {
+       "text": "some",
+       "t": 0.44
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "KINETIC",
+       "t": 0.7
+      }
+     ]
+    },
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "STACKED",
+       "t": 1.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "t0": 2.2,
+   "t1": 3.7,
+   "ax": 0.5,
+   "ay": 0.5,
+   "ry": 15,
+   "rz": 2,
+   "scale": 1.0,
+   "final": false,
+   "align": "center",
+   "lines": [
+    {
+     "role": "small",
+     "words": [
+      {
+       "text": "with real",
+       "t": 2.24
+      },
+      {
+       "text": "3D",
+       "t": 2.5
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "PERSPECTIVE",
+       "t": 2.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "t0": 3.8,
+   "t1": 5.5,
+   "ax": 0.5,
+   "ay": 0.5,
+   "ry": -12,
+   "rz": -1,
+   "scale": 1.0,
+   "final": true,
+   "align": "center",
+   "lines": [
+    {
+     "role": "main",
+     "words": [
+      {
+       "text": "GLOWING",
+       "t": 3.84
+      },
+      {
+       "text": "WORDS",
+       "t": 4.2
+      }
+     ]
+    },
+    {
+     "role": "hero",
+     "words": [
+      {
+       "text": "ONLY.",
+       "t": 4.6
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

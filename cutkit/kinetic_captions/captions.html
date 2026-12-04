@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Anton";src:url("fonts/anton-latin-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"PlayfairI";src:url("fonts/playfair-display-latin-700-italic.woff2") format("woff2");font-weight:700;font-style:italic}
+:root{--gold1:#fff1b5;--gold2:#ffc933;--gold3:#ff9d12;--glowg:255,178,24}
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;background:transparent;overflow:hidden}
+.trk{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.grp{position:absolute;visibility:hidden;opacity:0}
+.persp{perspective:900px;perspective-origin:50% 50%}
+.plane{transform-style:preserve-3d;display:flex;flex-direction:column;align-items:center}
+.line{display:flex;flex-wrap:nowrap;justify-content:center;align-items:baseline;gap:.22em;white-space:nowrap;transform-style:preserve-3d}
+.line.small{font-family:"PlayfairI",serif;font-weight:700;font-style:italic;font-size:88px;line-height:1.0;color:#fff;margin:2px 0 -4px}
+.line.main{font-family:"Anton",sans-serif;font-size:134px;line-height:.98;color:#fff;text-transform:uppercase;letter-spacing:.012em}
+.line.hero{font-family:"Anton",sans-serif;font-size:182px;line-height:.96;text-transform:uppercase;letter-spacing:.012em}
+.w{display:inline-block;--g:1;transform-style:preserve-3d}
+.line.small .w{filter:drop-shadow(0 0 calc(4px*var(--g)) rgba(255,255,255,.6)) drop-shadow(0 0 calc(14px*var(--g)) rgba(var(--glowg),.3))}
+.line.main .w{filter:drop-shadow(0 0 calc(6px*var(--g)) rgba(255,255,255,.7)) drop-shadow(0 0 calc(20px*var(--g)) rgba(var(--glowg),.36)) drop-shadow(0 0 calc(44px*var(--g)) rgba(var(--glowg),.15))}
+.line.hero .w{filter:drop-shadow(0 0 calc(6px*var(--g)) rgba(255,214,90,.75)) drop-shadow(0 0 calc(20px*var(--g)) rgba(var(--glowg),.5)) drop-shadow(0 0 calc(50px*var(--g)) rgba(var(--glowg),.22))}
+.scrim{display:none;position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.52) 0%,rgba(0,0,0,.34) 45%,rgba(0,0,0,0) 72%)}
+.wi{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+.line.hero .wi{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 52%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:0 .02em}
+</style></head>
+<body><div id="stage"></div>
+<script src="lib/gsap.min.js"></script>
+<script>
+window.build = function(caps){
+  const stage = document.getElementById('stage');
+  const tl = gsap.timeline({paused:true});
+  window.TL = tl; window.TRK = {};
+  const MAXW = 960;
+  caps.groups.forEach(g=>{
+    const trk = document.createElement('div'); trk.className='trk'; trk.id='trk_'+g.id; stage.appendChild(trk);
+    const grp = document.createElement('div'); grp.className='grp'; grp.id=g.id;
+    grp.style.left = (g.ax*1080)+'px'; grp.style.top=(g.ay*1920)+'px';
+    const persp = document.createElement('div'); persp.className='persp';
+    const plane = document.createElement('div'); plane.className='plane';
+    plane.style.transform = `translate(-50%,-50%) rotateY(${g.ry}deg) rotateZ(${g.rz}deg)`;
+    plane.style.position='absolute'; plane.style.left='0'; plane.style.top='0';
+    plane.style.zoom = g.scale || 1;
+    if (g.align==='right') plane.style.alignItems='flex-end';
+    const wordEls = [];
+    g.lines.forEach(ln=>{
+      const L = document.createElement('div'); L.className='line '+ln.role;
+      ln.words.forEach(wd=>{
+        const w = document.createElement('span'); w.className='w';
+        const wi = document.createElement('span'); wi.className='wi'; wi.textContent = wd.text;
+        w.appendChild(wi); L.appendChild(w); wordEls.push({w,wi,t:wd.t,role:ln.role});
+      });
+      plane.appendChild(L);
+    });
+    persp.appendChild(plane); grp.appendChild(persp); trk.appendChild(grp);
+    // fit: shrink a group whose widest line exceeds MAXW
+    const widest = Math.max(...[...plane.querySelectorAll('.line')].map(l=>l.scrollWidth));
+    const base = g.scale || 1;
+    if (widest*base > MAXW) plane.style.zoom = base*MAXW/(widest*base);
+    const scr = document.createElement('div'); scr.className='scrim'; grp.insertBefore(scr, persp);
+    { const r = plane.getBoundingClientRect(), gr = grp.getBoundingClientRect();
+      const w = r.width*1.45, h = r.height*1.35;
+      scr.style.width = w+'px'; scr.style.height = h+'px';
+      scr.style.left = (r.left+r.width/2-gr.left - w/2)+'px'; scr.style.top = (r.top+r.height/2-gr.top - h/2)+'px'; }
+    window.TRK[g.id] = trk;
+    // timeline
+    tl.set(grp,{visibility:'visible',opacity:1},g.t0);
+    const dur = Math.max(0.3,g.t1-g.t0);
+    tl.fromTo(plane,{rotationY:0},{rotationY:0,duration:dur},g.t0); // placeholder to keep timeline length
+    wordEls.forEach((o,i)=>{
+      const t = Math.max(g.t0,o.t-0.035);
+      const big = o.role!=='small';
+      tl.fromTo(o.wi,
+        {opacity:0, scale:big?1.3:1.2, y:big?22:12, z:big?-260:-140, rotationX:big?-40:-25, filter:'blur(12px)'},
+        {opacity:1, scale:1, y:0, z:0, rotationX:0, filter:'blur(0px)', duration:big?0.21:0.17, ease:'back.out(1.8)'}, t);
+      tl.fromTo(o.w,{'--g':big?1.8:1.4},{'--g':1,duration:0.5,ease:'power2.out'},t);
+    });
+    // slow 3D drift (rotateY sweep) over the group's life, on persp wrapper to avoid fighting static rotate
+    tl.fromTo(persp,{rotationY:-3},{rotationY:3,duration:dur,ease:'none'},g.t0);
+    // exit
+    if(!g.final){
+      tl.to(grp,{opacity:0,scale:1.05,duration:0.12,ease:'power2.in'},Math.max(g.t0+0.2,g.t1-0.12));
+    } else {
+      /* final group holds to the last frame: no exit */
+    }
+    if(!g.final) tl.set(grp,{visibility:'hidden'},g.t1+0.001);
+  });
+  return true;
+};
+window.seek = function(t, mats){
+  window.TL.time(t,false);
+  for(const id in window.TRK){
+    const m = mats[id];
+    window.TRK[id].style.transform = m ? `matrix(${m[0]},${m[1]},${m[2]},${m[3]},${m[4]},${m[5]})` : 'none';
+  }
+};
+</script></body></html>

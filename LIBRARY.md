@@ -1,0 +1,81 @@
+# cutkit library
+
+Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
+
+Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
+
+Totals: BUILT 37, SPEC 12 (of 49)
+
+## Stop the thumb (first 1.2 s)
+
+| id | technique | kind | status | how | fails when | evidence |
+|---|---|---|---|---|---|---|
+| `cold-open-stakes` | Open on the stakes, not the answer (in medias res) | editorial | BUILT | first shot = the highest-stakes *question* moment (Dune A1 worm breach); hold the resolution for the end | opening on the payoff itself (MISS_01 Thor spoiled it in a caption at 0:01 - 26K vs 1.02M) |  |
+| `motion-frame-zero` | Frame 0 is already moving | editorial | BUILT | no fade-in, no static establishing frame; start mid-action (speed 1.35x on A1) | Mode 1 slow-burn scene edits, where a held still frame *is* the hook (Other Mommy) |  |
+| `impact-open` | Impact on frame 0 (sub glide + boom + shake) | sound | BUILT | Mixer.sine_glide(58,30,1.8,.55) at 0 + sfx('boom', peak_at=.42) + seg shake=[(t,16,.28)] | quiet/emotional openings; repeating it more than twice per edit dulls it |  |
+| `sound-leads-picture` | Sound leads picture by 2-6 frames | sound | BUILT | place the hit/whoosh with peak_at so its transient lands before the cut (Mixer.sfx peak_at) | dialogue cuts, where pre-lapped noise masks the first word |  |
+| `headline-band` | Kicker + headline band naming WHO / WHAT | text | SPEC | black band, kicker line + headline auto-fit <= 1000 px (Kitsch K1 v2; code to port into captions.py) | cinematic edits where text on the first frame breaks the mood; never restate what the picture shows |  |
+| `hook-variants` | 2-3 hook variants of the same edit | editorial | SPEC | same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare "viewed vs swiped" | campaigns forbidding repeated footage across posts - change the body too |  |
+
+## Hold the question
+
+| id | technique | kind | status | how | fails when | evidence |
+|---|---|---|---|---|---|---|
+| `speed-ramp-flow` | Speed ramp with optical-flow slow motion | picture | BUILT | seg speed=[(src_t, speed), ...] PCHIP-smoothed; <0.95x uses DIS flow interpolation (picture.sample) | flow warps on thin fast objects / large occlusions -> RIFE upgrade (rife-interp); keep ramps motivated by action |  |
+| `rife-interp` | Neural frame interpolation (RIFE) for slow motion | picture | SPEC | Practical-RIFE (PyTorch, CPU OK at 1080p ~1-2 fps) replacing picture.flow_interp behind a flag | nothing structural; cost only |  |
+| `motivated-pan` | Motivated pan inside the 9:16 crop | picture | BUILT | seg cx=[(src_t, frac), ...] (PCHIP); move only where the action moves | panning across static frames reads as fake camera |  |
+| `push-in` | Slow push-in so no frame sits frozen | picture | BUILT | seg push=(1.0, 1.06..1.08) | shots that already have strong camera motion |  |
+| `impact-shake` | Decaying impact shake + zoom bump | picture | BUILT | seg shake=[(src_t, amp_px, tau)] - 9.5/7.3 Hz, 3.5% zoom bump; or event ('shake', amp) | on every hit (Bentley lesson: 'don't overdo it'); only on physical impacts |  |
+| `whip-tilt` | Whip tilt / whip pan transition | picture | BUILT | out='whip' / in_='whip' (vertical) or 'hwhip' (horizontal); 0.17 s each side; pair with whoosh peak on the cut | between shots with no shared direction of motion |  |
+| `punch-cut` | Punch-in cut | picture | BUILT | in_='punch' (8% scale settling over 7 frames) + timpani/bass hit | wide-to-wide cuts (no subject to punch into) |  |
+| `dip-white` | Dip through white / bloom | picture | BUILT | out='white' / in_='white'; suck in with a reverse cymbal ending on the white | dark, intimate scenes |  |
+| `frost-dissolve` | Fogged-glass (noise-matte) dissolve | picture | BUILT | out='frost' (0.8 s) on outgoing, in_='frost' on incoming; matte from incoming first frame | anything not about temperature / glass / mist - it is a themed transition |  |
+| `glitch-rgb` | Glitch slices + RGB split | picture | BUILT | event (t, 'glitch', 1.0) - 4 frames | prestige/cinematic tone; reads as cheap unless the content is digital |  |
+| `zoom-through` | Zoom-through match transition | picture | SPEC | scale outgoing 1->4x into a dark/bright region while incoming scales 0.25->1x, radial blur, 6-8 frames | needs a matching dark/bright 'hole' in both shots |  |
+| `match-cut` | Shape / motion match cut | editorial | SPEC | find frames whose dominant shape/motion vector match (intel: edge-map + flow direction search), cut on the match | forced matches read as gimmick |  |
+| `freeze-cutout` | Freeze-frame cutout pop | picture | SPEC | freeze 6-10 frames, SAM/MediaPipe matte the subject, scale 1.08 + white outline + drop shadow, desaturate bg | more than once per edit |  |
+| `text-behind-subject` | Text behind the subject | text | SPEC | subject matte (SAM 2) per frame; composite caption between bg and subject | busy mattes (hair, smoke) - check edges at phone size |  |
+| `tracked-3d-text` | 3D camera-tracked captions | text | BUILT | kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6 | full planar/3D solve not built (only 2D motion follow) |  |
+| `object-callout` | Object-tracked callout / HUD tag | text | SPEC | track a point (CSRT/CoTracker), draw leader line + label that follows | callouts that state the obvious |  |
+| `kinetic-stack` | Kinetic stacked 3D captions (gold hero word) | text | BUILT | kinetic_captions/ (HTML+GSAP -> PNG frames) + captions.overlay_png_frames | prestige/trailer tone |  |
+| `beat-grid` | Lock the edit to the track's beat grid | editorial | BUILT | timeline.BeatGrid(bpm, track_drop, drop_beat); cut on bt(n); intel beats for the grid | scene-led edits (Edit DNA: cut-on-beat at chance in 11/17 hits) - use it for Mode 3 only |  |
+| `continuous-score` | One continuous score with automation, jump to the next hit | sound | BUILT | Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds | when the track has no usable hits - pick another track |  |
+| `reverse-suck` | Reverse-cymbal suck into a cut | sound | BUILT | sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut | more than 3 per edit |  |
+| `muffle-slowmo` | Muffle the score in slow motion / underground | sound | BUILT | Mixer.muffle(env, 520) + gain env; heartbeat on top | dialogue-led moments |  |
+
+## Make the payoff land
+
+| id | technique | kind | status | how | fails when | evidence |
+|---|---|---|---|---|---|---|
+| `whiteout` | Icy whiteout / flash into reveal | picture | BUILT | out='whiteout'/'flash', in_ same; flash recovery 0.55 s into a logo/title | overuse; one per edit |  |
+| `radial-flash` | Radial flash on a beat | picture | BUILT | event (t, 'radial_flash', 1.0) - 4-frame envelope .35/1/.45/.12 | flashes on every beat (strobe fatigue, accessibility) |  |
+| `vburst-drop` | Vertical zoom-burst on the beat drop | picture | BUILT | event (t, 'vburst', 1.0) on the drop frame | off-beat; non-music edits |  |
+| `impact-zoomburst` | Radial zoom-burst + punch on a reveal hit | picture | BUILT | event (t, 'impact', 1.0) - 7-frame decay | more than ~2 per edit |  |
+| `audio-vacuum` | Audio vacuum before the payoff | sound | BUILT | 0.3-0.5 s - music out, one small sound left (heartbeat / unsheath / breath), then the biggest hit | more than once per edit |  |
+| `layered-hit` | Layered hit - sub (felt) + body (heard) + character (identity) | sound | BUILT | sine_glide + boom/bassdrum/timpani + roar/crack, each EQ'd to its band | stacking without EQ = mud; check in mono and on a phone speaker |  |
+| `braam-title` | Braam on the title / logo | sound | BUILT | Mixer.braam() + tam-tam + crack + sub glide at the title frame | non-trailer genres |  |
+| `ring-in-black` | Faint ring in the black after a hit | sound | BUILT | Mixer.tone(3150, 1.0) at -36 dB | when black is short (<0.4 s) |  |
+| `callback` | Callback loop (early detail pays off at the end) | editorial | BUILT | plant a line/object in the first 3 s, return to it at the payoff (Bentley 'always wanted a Bentley' -> sprays his name) | plant that is not noticed - give it its own beat |  |
+
+## Trigger a rewatch or share
+
+| id | technique | kind | status | how | fails when | evidence |
+|---|---|---|---|---|---|---|
+| `zero-dead-weight` | End on the payoff, nothing after the peak | editorial | BUILT | cut within ~0.5 s after the last resolution; logo only if the brief demands | brand-required end cards - make them short and loop-friendly |  |
+| `seamless-loop` | Seamless loop (last frame flows into the first) | editorial | SPEC | end shot matches the opening shot's framing/motion; audio tail crossfades into the head; check with a 3x looped render | story edits with a clear ending |  |
+| `cliffhanger-end` | End on an unresolved line | editorial | SPEC | last beat opens a new question ('Who's that for?' - Kitsch K2) | campaigns that need the product payoff on screen |  |
+
+## Craft floor (invisible when present)
+
+| id | technique | kind | status | how | fails when | evidence |
+|---|---|---|---|---|---|---|
+| `tracked-serif` | Wide-tracked serif captions, blur-in, tracking expansion | text | BUILT | captions.TrackedSerif (Cormorant SemiBold, warm/cool white, scrim only while up, drawn under flashes) | fast meme edits - use kinetic stacked captions |  |
+| `l-cut-prelap` | L-cuts and pre-laps (sound never cuts with picture) | sound | BUILT | carry tails over cuts; start risers/reverse cymbals before the cut so they end on it | nothing; this is the main fix for 'abrupt cuts' |  |
+| `grade-looks` | Grade looks - S-curve, split tint, halation, vignette | picture | BUILT | picture.grade(look='warm'/'cold'/'neutral') | brand footage with locked colour |  |
+| `film-grain` | Mid-tone weighted film grain | picture | BUILT | picture.Grain (applied last) | very soft sources - grain on blur reads dirty |  |
+| `ambience-bed` | Ambience bed under everything (-30 dB) | sound | BUILT | loop a low-passed bed into the amb bus; envelope it by act | nothing; silence sounds like a dropout |  |
+| `vo-duck` | Isolated VO with music ducking | sound | BUILT | Mixer.vo(stem, a, b, t, text, tone, duck=-6..-9) - also writes the subtitle timing | n/a |  |
+| `upscale-soft-sources` | Upscale soft sources before reframing | picture | SPEC | Real-ESRGAN x2 on 720p sources before the 9:16 crop (Bentley 'blurry shots') | faces can get waxy - check at phone size |  |
+| `stems-demucs` | Cleaner stem separation (Demucs htdemucs_ft) | sound | SPEC | separate VO/music/effects from trailers before cutting; compare against UVR MDX stems | cost only |  |
+| `qc-cut-strips` | Cut strips - 5 frames around every cut | qc | BUILT | qc.cut_strips(tl, video) - review every transition before delivery | n/a |  |
+| `qc-energy` | Energy / loudness / dead-air check | qc | BUILT | qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence | n/a |  |

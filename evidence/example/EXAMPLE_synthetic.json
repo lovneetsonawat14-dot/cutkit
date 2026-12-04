@@ -1,0 +1,221 @@
+{
+ "post_id": "EXAMPLE_synthetic",
+ "lane": "cut_to_suspense",
+ "platform": "youtube",
+ "url": null,
+ "posted_at": null,
+ "campaign": "dune-awakening",
+ "edit": "jobs/dune_v2",
+ "duration_s": 32.7,
+ "techniques": [
+  {
+   "id": "cold-open-stakes",
+   "t": 0
+  },
+  {
+   "id": "motion-frame-zero",
+   "t": 0
+  },
+  {
+   "id": "impact-open",
+   "t": 0
+  },
+  {
+   "id": "dip-white",
+   "t": 2.33
+  },
+  {
+   "id": "audio-vacuum",
+   "t": 3.25
+  },
+  {
+   "id": "layered-hit",
+   "t": 3.67
+  },
+  {
+   "id": "speed-ramp-flow",
+   "t": 6.0
+  },
+  {
+   "id": "whip-tilt",
+   "t": 9.17
+  },
+  {
+   "id": "punch-cut",
+   "t": 11.2
+  },
+  {
+   "id": "muffle-slowmo",
+   "t": 15.43
+  },
+  {
+   "id": "layered-hit",
+   "t": 18.8
+  },
+  {
+   "id": "ring-in-black",
+   "t": 18.8
+  },
+  {
+   "id": "frost-dissolve",
+   "t": 21.13
+  },
+  {
+   "id": "whiteout",
+   "t": 23.87
+  },
+  {
+   "id": "impact-shake",
+   "t": 28.23
+  },
+  {
+   "id": "whiteout",
+   "t": 29.9
+  },
+  {
+   "id": "braam-title",
+   "t": 29.9
+  }
+ ],
+ "metrics_48h": {
+  "views": 1000,
+  "stayed_pct": 62.0,
+  "avg_pct_viewed": 78,
+  "shares": 3,
+  "likes": 40
+ },
+ "retention": [
+  [
+   0,
+   100.0
+  ],
+  [
+   1,
+   97.5
+  ],
+  [
+   2,
+   95.1
+  ],
+  [
+   3,
+   92.8
+  ],
+  [
+   4,
+   84.5
+  ],
+  [
+   5,
+   82.2
+  ],
+  [
+   6,
+   80.1
+  ],
+  [
+   7,
+   77.9
+  ],
+  [
+   8,
+   75.9
+  ],
+  [
+   9,
+   73.9
+  ],
+  [
+   10,
+   71.9
+  ],
+  [
+   11,
+   70.0
+  ],
+  [
+   12,
+   68.1
+  ],
+  [
+   13,
+   66.3
+  ],
+  [
+   14,
+   64.5
+  ],
+  [
+   15,
+   62.7
+  ],
+  [
+   16,
+   61.0
+  ],
+  [
+   17,
+   59.4
+  ],
+  [
+   18,
+   57.8
+  ],
+  [
+   19,
+   56.2
+  ],
+  [
+   20,
+   54.7
+  ],
+  [
+   21,
+   53.2
+  ],
+  [
+   22,
+   51.7
+  ],
+  [
+   23,
+   50.3
+  ],
+  [
+   24,
+   48.9
+  ],
+  [
+   25,
+   47.5
+  ],
+  [
+   26,
+   46.2
+  ],
+  [
+   27,
+   44.9
+  ],
+  [
+   28,
+   43.7
+  ],
+  [
+   29,
+   42.4
+  ],
+  [
+   30,
+   41.2
+  ],
+  [
+   31,
+   40.1
+  ],
+  [
+   32,
+   38.9
+  ]
+ ]
+}
