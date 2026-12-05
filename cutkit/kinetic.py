@@ -57,13 +57,13 @@ def phrases(U, gap=0.35, max_units=5):
 
 
 class Kinetic:
-    def __init__(self, words, W, H, fps, anchor=(0.13, 0.10), heavy=HEAVY, hero=HERO, accents=ACCENTS, hold=0.5,
+    def __init__(self, words, W, H, fps, anchor=(0.13, 0.10), heavy=HEAVY, hero=HERO, accents=ACCENTS, hold=0.5, optics=True,
                  k_line=0.142, k_small=0.061, k_hero=0.153, k_stack_hero=1.08, pop=1.05, pop_s=0.2, colour=(250, 250, 250)):
         # k_* are CAP heights as a fraction of s = min(W, H) (fitted so OCR box heights of our render match r09: line .160, small .083, hero .169-.187 of H)
         self.W, self.H, self.fps, self.s = W, H, fps, min(W, H)
         self.anchor, self.heavy, self.hero, self.accents, self.hold = anchor, heavy, hero, accents, hold
         self.k_line, self.k_small, self.k_hero, self.k_stack_hero, self.pop, self.pop_s, self.colour = k_line, k_small, k_hero, k_stack_hero, pop, pop_s, colour
-        self._f = {}
+        self._f = {}; self.optics = optics
         P = phrases(units(words)); self.blocks = []
         for k, p in enumerate(P):
             nxt = P[k + 1][0]['t'] if k + 1 < len(P) else 1e9
@@ -201,6 +201,17 @@ class Kinetic:
         sh = np.roll(np.roll(sh, dy, 0), dx, 1).astype(np.float32) / 255 * 0.55
         out = img.astype(np.float32) * (1 - sh[..., None])
         rgb = cv2.cvtColor(np.ascontiguousarray(layer[..., :3]), cv2.COLOR_RGB2BGR).astype(np.float32); al = a.astype(np.float32)[..., None] / 255
+        if self.optics:
+            # optical polish so type sits inside the film image (r07 serif title, r04 "prescription?"):
+            # 1) chromatic fringe: red pushed right, blue left, ~0.12 % of the short side, on the edges only
+            k = max(1, int(round(0.0012 * self.s)))
+            aR = np.roll(al, k, 1); aB = np.roll(al, -k, 1)
+            fr = np.zeros_like(rgb); fr[..., 2] = 255 * np.clip(aR[..., 0] - al[..., 0], 0, 1) * 0.55; fr[..., 0] = 255 * np.clip(aB[..., 0] - al[..., 0], 0, 1) * 0.55
+            out = out + fr
+            # 2) halation: a soft warm bloom of the type added on top
+            bloom = cv2.GaussianBlur(rgb * al, (0, 0), 0.012 * self.s) * np.array([0.55, 0.75, 1.0], np.float32)
+            out = out * (1 - al) + rgb * al + bloom * 0.35
+            return np.clip(out, 0, 255).astype(np.uint8)
         out = out * (1 - al) + rgb * al
         return np.clip(out, 0, 255).astype(np.uint8)
 

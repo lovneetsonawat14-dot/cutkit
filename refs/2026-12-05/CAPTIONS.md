@@ -28,3 +28,21 @@ Not yet found: "negative" text (colour-inverted / difference blend over the vide
 The text-heavy references either duplicate the audio (r09 lyrics, r05/r03 spoken lines, r01 dialogue subtitles) or describe the
 action you are watching (r06). Cut #2 put new facts on screen with no voice, ~1.1 s each, so eye and text competed.
 Rule: library entry narration-led-facts.
+
+## Outside notes (Daemon, 2026-12-05) checked against frames and data
+| Claim | Verdict | Evidence |
+|---|---|---|
+| "negative text": r04 "prescription?" | partly | 2.3-2.9 s: defocused type with RGB fringe over the blurred glasses' glow; I see blur + chromatic aberration, not a difference blend |
+| r11 "everywhere" video-inside-text | confirmed | 5.7-6.4 s: letters filled with footage, a 3D sphere of images behind |
+| r08 negative/thermal flashes | confirmed | invert frames 8.3, 8.5, 9.3, 11.0, 11.4 s; false-colour heat 12.6-14.1 s; CAD schematics 6.5, 6.7, 6.9, 9.5, 9.7 s |
+| r03 fake-out + VCR rewind + feed card | confirmed | other footage 9.5-11.2, play/rewind icons 11.0-13.8, shrinks into a grey phone/feed frame 18.0-18.5, reaction 18.8-19.8, real edit 20.8 s |
+| r13 match-cut into Doom's eyes | consistent by eye, not measured | blue eyes 14.5 -> mask eye slits 15.0 -> eye 16.5 s; also a scramble morph DUNE..DAY 6.5-7.8 s |
+| r13 "punch through a screen on the throne" | not confirmed | 8.0-9.2 s throne hall, 9.5 s ornithopter on white; no screen punch-through seen at this sampling |
+| r14 red duotone silhouettes | confirmed | 0.6-0.9, 1.1, 1.5-1.6, 3.2-3.4 s between orange-graded shots |
+| r06 halftone + scanlines at the climax | confirmed | scanlines 52-58 s, halftone 54.2 and 56.6 s, white subject cutout 53.4-53.8 s, white flash 54.0 s |
+| r01 B&W freeze "on every bass drop" | corrected | grey holds start at 5.22, 7.83, 13.05, 18.27 s = bar lines (2.61 s bars at 92 BPM), each ~1.3 s = 2 beats; only 1 of 4 is within 60 ms of a strong low hit |
+| r02 swing-direction match on cuts | not supported by camera motion | same-direction cuts 45 % vs 36 % shuffled (p=0.26); subject-motion test still to do. Only r03 is significant (71 % vs 46 %, p=0.05) |
+| r12 beat-synced card splits, r07 1-top/2-bottom split | confirmed | r12 2.5-3.9 and 6.0-6.4 s (rounded cards sliding in, white blank card flash); r07 10.5, 24.5, 42.0 s |
+| r04 / r08 / r11 mixed media | confirmed | r04 paper cut-outs, real hand, wireframe boxes, Win95 errors; r08 schematics |
+| type with RGB fringes + halation | confirmed (r07 serif title, r04) | now built: kinetic optics=True |
+| "r = 0.91 held-out zoom" | corrected | held-out r = 0.87; 0.91 was the no-pulse variant on clean cuts only |

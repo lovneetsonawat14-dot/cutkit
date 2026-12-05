@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
+Totals: BUILT 44, SPEC 22, TESTED 6 (of 72)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -18,6 +18,8 @@ Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
 | `hook-variants` | 2-3 hook variants of the same edit | editorial | SPEC | same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare "viewed vs swiped" | campaigns forbidding repeated footage across posts - change the body too |  |
 | `text-behind-subject` | Word behind the subject (occlusion matte) | text | BUILT | matte.subject_mask (rembg isnet-general-use / u2net_human_seg ONNX) -> matte.behind(frame, text_rgba, mask); cache masks per segment (~6 s/frame on CPU) | hair/smoke edges, fast motion blur (mask flicker - smooth over time); covering so many letters that the word stops reading |  |
 | `perspective-text` | Text on a tracked plane in the scene | text | SPEC | track 4 points (LK + RANSAC homography) and warp the text layer onto them | planes that leave frame; low-texture surfaces |  |
+| `duotone-silhouette` | Red duotone silhouette inserts | grade | BUILT | stylize.duotone_silhouette(frame, mask=matte.subject_mask(...)) - subject black, world red, 3-15 frames between graded shots | busy mattes |  |
+| `video-in-text` | Footage inside the letters | text | SPEC | text alpha as a track matte for a second clip; heavy font, big | thin fonts (nothing to see inside) |  |
 
 ## Hold the question
 
@@ -47,6 +49,10 @@ Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
 | `hook-header` | Persistent hook header bar | text | SPEC | static title bar in the top 8-12 % stating the premise for the whole video | covering faces; headers longer than ~8 words |  |
 | `character-wordmark` | Type that belongs to the character (font, colour, texture, wordmark) | text | SPEC | per-character font/colour/texture table in the job; client logo assets for title cards | too many styles in one edit without a system |  |
 | `neon-glow-caption` | Neon glow captions, colour per line | text | SPEC | text + blurred colour copies underneath (additive), optional gradient fill; wide extended caps | glow over bright skies |  |
+| `fake-out-meta-ui` | Fake-out with a rewind into a phone/feed frame | structure | SPEC | play a decoy edit, freeze, VCR rewind icons, shrink the frame into a feed/phone card, reaction insert, then the real edit | decoy longer than ~10 s loses people before the turn |  |
+| `grey-snap-bars` | Grey holds on bar lines | grade | BUILT | stylize.grey_snap for 2 beats starting on a bar line (BeatGrid) | off-grid snaps read as mistakes |  |
+| `card-split` | Beat-synced card splits | layout | SPEC | 3-4 rounded vertical cards slide in one per beat, white blank card flash, collapse to one | faces too small on 9:16 - use 2-3 cards |  |
+| `mixed-media-inserts` | Analogue/digital inserts (paper cut-outs, schematics, OS popups) | structure | SPEC | short inserts of a different medium between hero shots | brands that need the footage to be the star (game campaigns) |  |
 | `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis, rides the subject) | text | TESTED | align.align_v2 (Parakeet-TDT words + two-band vocal-stem onsets [voiced 80-3500 Hz, fricative 3.5-8 kHz] + monotonic DP) -> kinetic.Kinetic. Rules measured on r09: a lone I joins the next word and lands on THAT word; break on a 0.35 s gap / sentence end / 5 words; hold 0.5 s. Line 1 = first <=2 units, Archivo 900/64 white; words between line 1 and the hero stack small (half size) 0.096 s left of line 1; hero = last content word, Poppins Medium in an accent colour, letter-spaced so its right edge lands just past line 1 (one justified shape); pop 1.05->1.00 over 0.2 s; block tracked to the subject (Lucas-Kanade on a subject ROI, reset at cuts). | dialogue stems: timing only matches raw ASR there (held-out r12 61 % within +-60 ms); busy frames where text covers faces; >5-word lines |  |
 | `type-on-reveal` | Syllable reveal for the hero word (YIEL -> YIELDED) | text | TESTED | kinetic.Kinetic draws the hero as the prefix up to the latest syllable that has started (align.syllables + the strongest onsets inside the word); a 1-syllable hero just pops | more than one per line |  |
 | `cut-on-motion` | Cut while the move is still accelerating (momentum across the cut) | editorial | SPEC | end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving | dialogue beats; reads as nervous if every cut does it |  |
@@ -68,6 +74,8 @@ Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
 | `scramble-reveal` | Scramble/decode word change | text | SPEC | per-letter random glyphs settling left to right over ~0.3-0.5 s | on every word - keep for the twist word |  |
 | `colour-isolation` | World goes grey, the point keeps its colour | grade | BUILT | matte.isolate(frame, mask) | subjects whose colour is the background colour |  |
 | `silhouette-flash` | Subject as a white matte for 1-2 frames | transition | SPEC | matte -> fill white, 1-2 frames, on a hit | more than once per edit |  |
+| `invert-flash` | Negative / thermal single-frame flashes | grade | BUILT | stylize.invert / stylize.thermal on 1-2 frames on a hit | photosensitivity - never strobe runs |  |
+| `halftone-scanlines` | Halftone and scanline climax texture | grade | BUILT | stylize.halftone / stylize.scanlines over the climax 3-6 s | on the whole edit (cheap) |  |
 
 ## Trigger a rewatch or share
 
@@ -92,4 +100,5 @@ Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
 | `qc-cut-strips` | Cut strips - 5 frames around every cut | qc | BUILT | qc.cut_strips(tl, video) - review every transition before delivery | n/a |  |
 | `ship-gate` | Ship gate - PASS/FAIL on the exact upload file | qc | TESTED | python -m cutkit.gate final.mp4 --allow-black ... --ignore <caption regions>: format, loudness -14+-1 / TP<=-1, black >0.2 s, freeze >0.4 s, silence >0.35 s, static burned-in overlay per shot (HUD/watermark), hook, OCR in platform UI zones; writes contact.jpg, cuts.jpg, overlay.png, gate.json | intentional holds/blacks must be declared or they fail |  |
 | `qc-energy` | Energy / loudness / dead-air check | qc | BUILT | qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence | n/a |  |
+| `type-optics` | Type that sits in the film (chromatic fringe + halation) | text | BUILT | kinetic.Kinetic(optics=True) - R/B edge offset 0.12 % of the short side + warm bloom of the type (0.35) | on tiny text it smears; switch off for UI pills |  |
 | `heavy-ease-moves` | Designed moves with a heavy ease-in-out | picture | TESTED | picture.HEAVY_EASE = cubic_bezier(0.70, 0.18, 0.35, 0.92) (~65-70% influence both keyframes), symmetric speed peak, ~0.64 s per move - heavier than AE default easy-ease (0.33, 0, 0.67, 1) | footage camera moves (those are the camera's own motion, linear) |  |

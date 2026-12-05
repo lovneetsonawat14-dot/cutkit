@@ -486,6 +486,78 @@
   how: matte -> fill white, 1-2 frames, on a hit
   fails: more than once per edit
   source: r12 37.6 s
+- id: type-optics
+  name: Type that sits in the film (chromatic fringe + halation)
+  job: floor
+  kind: text
+  status: BUILT
+  how: kinetic.Kinetic(optics=True) - R/B edge offset 0.12 % of the short side + warm bloom of the type (0.35)
+  fails: on tiny text it smears; switch off for UI pills
+  source: r07 STREAMER OF THE YEAR serif, r04 "prescription?" 2.3 s
+- id: fake-out-meta-ui
+  name: Fake-out with a rewind into a phone/feed frame
+  job: hold
+  kind: structure
+  status: SPEC
+  how: play a decoy edit, freeze, VCR rewind icons, shrink the frame into a feed/phone card, reaction insert, then the real edit
+  fails: decoy longer than ~10 s loses people before the turn
+  source: r03 9.5-20.8 s
+- id: duotone-silhouette
+  name: Red duotone silhouette inserts
+  job: stop
+  kind: grade
+  status: BUILT
+  how: stylize.duotone_silhouette(frame, mask=matte.subject_mask(...)) - subject black, world red, 3-15 frames between graded shots
+  fails: busy mattes
+  source: r14 0.6-1.6 s, 3.2-3.4 s
+- id: invert-flash
+  name: Negative / thermal single-frame flashes
+  job: payoff
+  kind: grade
+  status: BUILT
+  how: stylize.invert / stylize.thermal on 1-2 frames on a hit
+  fails: photosensitivity - never strobe runs
+  source: r08 8.3-11.4 s (invert), 12.6-14.1 s (thermal)
+- id: grey-snap-bars
+  name: Grey holds on bar lines
+  job: hold
+  kind: grade
+  status: BUILT
+  how: stylize.grey_snap for 2 beats starting on a bar line (BeatGrid)
+  fails: off-grid snaps read as mistakes
+  source: r01 5.22, 7.83, 13.05, 18.27 s (2.61 s bars, 92 BPM)
+- id: halftone-scanlines
+  name: Halftone and scanline climax texture
+  job: payoff
+  kind: grade
+  status: BUILT
+  how: stylize.halftone / stylize.scanlines over the climax 3-6 s
+  fails: on the whole edit (cheap)
+  source: r06 52-58 s
+- id: card-split
+  name: Beat-synced card splits
+  job: hold
+  kind: layout
+  status: SPEC
+  how: 3-4 rounded vertical cards slide in one per beat, white blank card flash, collapse to one
+  fails: faces too small on 9:16 - use 2-3 cards
+  source: r12 2.5-3.9, 6.0-6.4 s; r07 10.5, 24.5, 42.0 s
+- id: video-in-text
+  name: Footage inside the letters
+  job: stop
+  kind: text
+  status: SPEC
+  how: text alpha as a track matte for a second clip; heavy font, big
+  fails: thin fonts (nothing to see inside)
+  source: r11 5.7-6.4 s
+- id: mixed-media-inserts
+  name: Analogue/digital inserts (paper cut-outs, schematics, OS popups)
+  job: hold
+  kind: structure
+  status: SPEC
+  how: short inserts of a different medium between hero shots
+  fails: brands that need the footage to be the star (game campaigns)
+  source: r04 throughout, r08 6.5-9.7 s schematics
 - id: word-onset-captions
   name: Captions that land on the syllable (word-by-word, size = emphasis, rides the subject)
   job: hold
