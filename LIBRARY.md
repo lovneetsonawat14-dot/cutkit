@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 37, SPEC 13, TESTED 6 (of 56)
+Totals: BUILT 38, SPEC 19, TESTED 6 (of 63)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -16,6 +16,7 @@ Totals: BUILT 37, SPEC 13, TESTED 6 (of 56)
 | `sound-leads-picture` | Sound leads picture by 2-6 frames | sound | BUILT | place the hit/whoosh with peak_at so its transient lands before the cut (Mixer.sfx peak_at) | dialogue cuts, where pre-lapped noise masks the first word |  |
 | `headline-band` | Kicker + headline band naming WHO / WHAT | text | SPEC | black band, kicker line + headline auto-fit <= 1000 px (Kitsch K1 v2; code to port into captions.py) | cinematic edits where text on the first frame breaks the mood; never restate what the picture shows |  |
 | `hook-variants` | 2-3 hook variants of the same edit | editorial | SPEC | same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare "viewed vs swiped" | campaigns forbidding repeated footage across posts - change the body too |  |
+| `perspective-text` | Text on a tracked plane in the scene | text | SPEC | track 4 points (LK + RANSAC homography) and warp the text layer onto them | planes that leave frame; low-texture surfaces |  |
 
 ## Hold the question
 
@@ -43,6 +44,9 @@ Totals: BUILT 37, SPEC 13, TESTED 6 (of 56)
 | `reverse-suck` | Reverse-cymbal suck into a cut | sound | BUILT | sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut | more than 3 per edit |  |
 | `muffle-slowmo` | Muffle the score in slow motion / underground | sound | BUILT | Mixer.muffle(env, 520) + gain env; heartbeat on top | dialogue-led moments |  |
 | `narration-led-facts` | Story/fact edits ride a voiceover; on-screen text only echoes the key word | structure | SPEC | a narration track carries every fact; the screen shows the footage plus at most the one word the VO is stressing (kinetic hero), so the eye stays on the picture. Give each fact ~2.5-3.5 s (one VO sentence + one shot that proves it), not one fact per 1.1 s drum hit | text-only fact chains: the viewer has to choose between reading and watching and misses one; Dune Cut #2 at ~1.1 s per fact was too fast to register (by fact 1 the edit was on fact 3) |  |
+| `hook-header` | Persistent hook header bar | text | SPEC | static title bar in the top 8-12 % stating the premise for the whole video | covering faces; headers longer than ~8 words |  |
+| `character-wordmark` | Type that belongs to the character (font, colour, texture, wordmark) | text | SPEC | per-character font/colour/texture table in the job; client logo assets for title cards | too many styles in one edit without a system |  |
+| `neon-glow-caption` | Neon glow captions, colour per line | text | SPEC | text + blurred colour copies underneath (additive), optional gradient fill; wide extended caps | glow over bright skies |  |
 | `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis, rides the subject) | text | TESTED | align.align_v2 (Parakeet-TDT words + two-band vocal-stem onsets [voiced 80-3500 Hz, fricative 3.5-8 kHz] + monotonic DP) -> kinetic.Kinetic. Rules measured on r09: a lone I joins the next word and lands on THAT word; break on a 0.35 s gap / sentence end / 5 words; hold 0.5 s. Line 1 = first <=2 units, Archivo 900/64 white; words between line 1 and the hero stack small (half size) 0.096 s left of line 1; hero = last content word, Poppins Medium in an accent colour, letter-spaced so its right edge lands just past line 1 (one justified shape); pop 1.05->1.00 over 0.2 s; block tracked to the subject (Lucas-Kanade on a subject ROI, reset at cuts). | dialogue stems: timing only matches raw ASR there (held-out r12 61 % within +-60 ms); busy frames where text covers faces; >5-word lines |  |
 | `type-on-reveal` | Syllable reveal for the hero word (YIEL -> YIELDED) | text | TESTED | kinetic.Kinetic draws the hero as the prefix up to the latest syllable that has started (align.syllables + the strongest onsets inside the word); a 1-syllable hero just pops | more than one per line |  |
 | `cut-on-motion` | Cut while the move is still accelerating (momentum across the cut) | editorial | SPEC | end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving | dialogue beats; reads as nervous if every cut does it |  |
@@ -61,6 +65,9 @@ Totals: BUILT 37, SPEC 13, TESTED 6 (of 56)
 | `braam-title` | Braam on the title / logo | sound | BUILT | Mixer.braam() + tam-tam + crack + sub glide at the title frame | non-trailer genres |  |
 | `ring-in-black` | Faint ring in the black after a hit | sound | BUILT | Mixer.tone(3150, 1.0) at -36 dB | when black is short (<0.4 s) |  |
 | `callback` | Callback loop (early detail pays off at the end) | editorial | BUILT | plant a line/object in the first 3 s, return to it at the payoff (Bentley 'always wanted a Bentley' -> sprays his name) | plant that is not noticed - give it its own beat |  |
+| `scramble-reveal` | Scramble/decode word change | text | SPEC | per-letter random glyphs settling left to right over ~0.3-0.5 s | on every word - keep for the twist word |  |
+| `colour-isolation` | World goes grey, the point keeps its colour | grade | BUILT | matte.isolate(frame, mask) | subjects whose colour is the background colour |  |
+| `silhouette-flash` | Subject as a white matte for 1-2 frames | transition | SPEC | matte -> fill white, 1-2 frames, on a hit | more than once per edit |  |
 
 ## Trigger a rewatch or share
 

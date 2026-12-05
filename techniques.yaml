@@ -430,14 +430,6 @@
     per fact was too fast to register (by fact 1 the edit was on fact 3)'
   source: 'Daemon, watching Dune Cut #2 (2026-12-05). r09 works text-heavy because the words ARE the song the viewer is
     already hearing; text is only safe when it duplicates audio'
-- id: text-behind-subject
-  name: Word behind the subject (occlusion matte)
-  job: stop
-  kind: text
-  status: BUILT
-  how: matte.subject_mask (rembg isnet-general-use / u2net_human_seg ONNX) -> matte.behind(frame, text_rgba, mask); cache masks per segment (~6 s/frame on CPU)
-  fails: hair/smoke edges, fast motion blur (mask flicker - smooth over time); covering so many letters that the word stops reading
-  source: 'r05 JEFF 6.7 s, r12 BLACK WIDOW 38.6 s / hawkeye 35.2 s, r13 2.0 s; still test on Dune Leto/Feyd frames (refs/2026-12-05/captions/behind_subject_test.jpg)'
 - id: hook-header
   name: Persistent hook header bar
   job: hold
