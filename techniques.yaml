@@ -198,13 +198,13 @@
   fails: more than once per edit
   source: edit-page craft list
 - id: text-behind-subject
-  name: Text behind the subject
-  job: hold
+  name: Word behind the subject (occlusion matte)
+  job: stop
   kind: text
-  status: SPEC
-  how: subject matte (SAM 2) per frame; composite caption between bg and subject
-  fails: busy mattes (hair, smoke) - check edges at phone size
-  source: edit-page craft list
+  status: BUILT
+  how: matte.subject_mask (rembg isnet-general-use / u2net_human_seg ONNX) -> matte.behind(frame, text_rgba, mask); cache masks per segment (~6 s/frame on CPU)
+  fails: hair/smoke edges, fast motion blur (mask flicker - smooth over time); covering so many letters that the word stops reading
+  source: 'r05 JEFF 6.7 s, r12 BLACK WIDOW 38.6 s / hawkeye 35.2 s, r13 2.0 s; still test on Dune Leto/Feyd frames (refs/2026-12-05/captions/behind_subject_test.jpg)'
 - id: tracked-3d-text
   name: 3D camera-tracked captions
   job: hold

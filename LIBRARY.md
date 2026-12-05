@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 38, SPEC 19, TESTED 6 (of 63)
+Totals: BUILT 39, SPEC 18, TESTED 6 (of 63)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -16,6 +16,7 @@ Totals: BUILT 38, SPEC 19, TESTED 6 (of 63)
 | `sound-leads-picture` | Sound leads picture by 2-6 frames | sound | BUILT | place the hit/whoosh with peak_at so its transient lands before the cut (Mixer.sfx peak_at) | dialogue cuts, where pre-lapped noise masks the first word |  |
 | `headline-band` | Kicker + headline band naming WHO / WHAT | text | SPEC | black band, kicker line + headline auto-fit <= 1000 px (Kitsch K1 v2; code to port into captions.py) | cinematic edits where text on the first frame breaks the mood; never restate what the picture shows |  |
 | `hook-variants` | 2-3 hook variants of the same edit | editorial | SPEC | same body, different first 1.2 s (shot / text / sound); post to different lanes or days; compare "viewed vs swiped" | campaigns forbidding repeated footage across posts - change the body too |  |
+| `text-behind-subject` | Word behind the subject (occlusion matte) | text | BUILT | matte.subject_mask (rembg isnet-general-use / u2net_human_seg ONNX) -> matte.behind(frame, text_rgba, mask); cache masks per segment (~6 s/frame on CPU) | hair/smoke edges, fast motion blur (mask flicker - smooth over time); covering so many letters that the word stops reading |  |
 | `perspective-text` | Text on a tracked plane in the scene | text | SPEC | track 4 points (LK + RANSAC homography) and warp the text layer onto them | planes that leave frame; low-texture surfaces |  |
 
 ## Hold the question
@@ -35,7 +36,6 @@ Totals: BUILT 38, SPEC 19, TESTED 6 (of 63)
 | `zoom-through` | Zoom-through match transition | picture | TESTED | transitions.zoom_through(out_frames, in_frames, direction=+1/-1) - zoom speed = drift + exponential ramp (x1.48/frame) into the cut, x0.75/frame decay out, 1-frame hold at the peak, blur pulse on the cut frame; incoming starts at 100% and keeps pushing (no mirrored edges). Rates defined at 60 fps. | cuts closer than ~0.25 s apart (the ramps overlap); framing ends ~1.3x tighter than the reference (open item); blur onset ~1 frame early |  |
 | `match-cut` | Shape / motion match cut | editorial | SPEC | find frames whose dominant shape/motion vector match (intel: edge-map + flow direction search), cut on the match | forced matches read as gimmick |  |
 | `freeze-cutout` | Freeze-frame cutout pop | picture | SPEC | freeze 6-10 frames, SAM/MediaPipe matte the subject, scale 1.08 + white outline + drop shadow, desaturate bg | more than once per edit |  |
-| `text-behind-subject` | Text behind the subject | text | SPEC | subject matte (SAM 2) per frame; composite caption between bg and subject | busy mattes (hair, smoke) - check edges at phone size |  |
 | `tracked-3d-text` | 3D camera-tracked captions | text | BUILT | kinetic_captions/track_motion.py (global motion) -> render_captions.py K=0.6 | measured in r09: caption motion follows the camera with r=0.78-0.96 and ~2x the average background shift (pinned to the foreground subject, not the frame) - our track_motion.py follows global motion only; add subject tracking |  |
 | `object-callout` | Object-tracked callout / HUD tag | text | SPEC | track a point (CSRT/CoTracker), draw leader line + label that follows | callouts that state the obvious |  |
 | `kinetic-stack` | Kinetic stacked 3D captions (gold hero word) | text | BUILT | kinetic_captions/ (HTML+GSAP -> PNG frames) + captions.overlay_png_frames | prestige/trailer tone |  |
