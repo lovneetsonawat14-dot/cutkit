@@ -141,66 +141,111 @@ def _db():
     con.execute(f"CREATE TABLE a ({', '.join(c + (' INTEGER' if c in ('size', 'dups') else ' TEXT') for c in COLS)})")
     con.execute("CREATE VIRTUAL TABLE f USING fts5(handle UNINDEXED, text, tokenize='porter unicode61')")
     con.execute("CREATE TABLE p (handle TEXT PRIMARY KEY, path TEXT, info TEXT)")
-    con.execute("CREATE TABLE c (handle TEXT PRIMARY KEY, csub TEXT, conf REAL, labels TEXT, m TEXT)")
+    con.execute("CREATE TABLE c (handle TEXT PRIMARY KEY, ckind TEXT, csub TEXT, conf REAL, trusted INTEGER, labels TEXT, m TEXT)")
+    CT = _content()
+    for d in CT.values():
+        con.execute('INSERT INTO c VALUES (?,?,?,?,?,?,?)', (d['handle'], d.get('ckind'), d.get('csub'), d.get('conf', 0), int(d.get('trusted', 0)),
+                                                             json.dumps(d.get('labels', [])), json.dumps(d.get('m', {}))))
     with gzip.open(TSV, 'rt', newline='') as fh:
         for r in csv.DictReader(fh, delimiter='\t'):
             con.execute(f"INSERT INTO a VALUES ({','.join('?' * len(COLS))})", [r[c] for c in COLS])
-            con.execute("INSERT INTO f VALUES (?, ?)", (r['handle'], ' '.join([r['name'], r['kind'], r['sub'], r['tags'], r['lanes']])))
+            d = CT.get(r['handle']); extra = []
+            if d and d.get('trusted'): extra = ['content', d['csub'] or ''] + [p for _, p, _ in d.get('labels', [])[:3]]   # one FTS row per file
+            con.execute("INSERT INTO f VALUES (?, ?)", (r['handle'], ' '.join([r['name'], r['kind'], r['sub'], r['tags'], r['lanes']] + extra)))
     if os.path.exists(PROBE):
         for line in open(PROBE):
             d = json.loads(line); con.execute("INSERT OR REPLACE INTO p VALUES (?, ?, ?)", (d['handle'], d.get('path', ''), json.dumps(d['info'])))
     con.execute("CREATE INDEX ak ON a(kind, sub)"); con.execute("CREATE INDEX ah ON a(handle)"); con.commit()
-    if os.path.exists(LABELS): _load_labels(con)
     return con
 
 
-LABELS = os.path.join(VDIR, 'content_labels.jsonl.gz')     # committed: content family + conf + top labels + metrics per handle
-EMB = os.path.join(VDIR, 'emb')     # int8 embeddings live in git (~37 MB once), so nothing has to stay in Drive
+LABELS = os.path.join(VDIR, 'content_labels.jsonl.gz')     # committed: content kind/family, margin, trusted flag, top labels, metrics
+CAL = os.path.join(VDIR, 'content_cal.json')                # per-group margin threshold, set by calibration against folder truth
+EMB = os.path.join(VDIR, 'emb')                             # int8 embeddings live in git (~40 MB once), so nothing has to stay in Drive
+TARGET_ACC = 0.90                                           # content may override a name label only where it measured >= 90% right
+
+# Ground truth = curated pack FOLDERS (a pack author sorted them), never file names - names are what we are replacing.
+TRUTH = {'audio': [(r'bm productora/impacts', {'impact', 'drop', 'braam'}), (r'bm productora/swishes', {'whoosh'}),
+                   (r'bm productora/ambience|bm productora/4-sound design/athmospheres', {'ambience'}),
+                   (r'bm productora/4-sound design/(bombs|mammoth hits)', {'impact', 'drop', 'braam', 'action'}),
+                   (r'bm productora/drums \(100\)/build_ups', {'riser'}), (r'sfx collection/hits', {'impact', 'drop', 'braam'}),
+                   (r'sfx collection/whooshes|short-swoosh-sounds|/whooshs/|easyedit_sound_fx/03_whoosh', {'whoosh'}),
+                   (r'notificaciones|easyedit_sound_fx/02_pop_ups', {'ui'}), (r'subida[^/]*/riser', {'riser'}), (r'/glitch-[^/]*/glitch', {'glitch'}),
+                   (r'impacto-[^/]*/impacto', {'impact', 'drop', 'braam'})],
+         'video': [(r'light ?leak', {'lightleak'}), (r'smoke|fog', {'smoke'}), (r'film ?(burn|grain)|dust ?(&|and)? ?scratch', {'film'}),
+                   (r'green ?screen|chroma', {'greenscreen'}), (r'glitch', {'glitch'}), (r'particle', {'particles'}), (r'paper', {'paper'})]}
+GROUP = {'sfx': 'audio', 'music': 'audio', 'video': 'video'}
+
+
+def _content():
+    if not os.path.exists(LABELS): return {}
+    with gzip.open(LABELS, 'rt') as fh: return {d['handle']: d for d in map(json.loads, fh)}
 
 
 def _family(labels):
-    """content family = the family that wins the top-3 by summed score; conf = its share of the top-3 score"""
+    """family = top label's family; conf = cosine margin over the best label of any OTHER family (0 = coin toss)"""
     if not labels: return None, 0.0
-    agg = collections.Counter()
-    for f, _, sc in labels[:3]: agg[f] += max(sc, 0)
-    f, v = agg.most_common(1)[0]; tot = sum(agg.values()) or 1
-    return f, round(v / tot, 2)
+    f, s0 = labels[0][0], labels[0][2]
+    other = [sc for g, _, sc in labels[1:] if g != f]
+    return f, round(s0 - (other[0] if other else labels[-1][2]), 4)
 
 
-def _load_labels(con):
-    with gzip.open(LABELS, 'rt') as fh:
-        for line in fh:
-            d = json.loads(line)
-            con.execute('INSERT OR REPLACE INTO c VALUES (?,?,?,?,?)', (d['handle'], d.get('csub'), d.get('conf', 0), json.dumps(d.get('labels', [])), json.dumps(d.get('m', {}))))
-            extra = ' '.join([d.get('csub') or ''] + [p for _, p, _ in d.get('labels', [])[:3]])
-            con.execute("INSERT INTO f VALUES (?, ?)", (d['handle'], 'content ' + extra))
-    con.commit()
+def _truth(group, folder):
+    for rx, ok in TRUTH.get(group, []):
+        if re.search(rx, folder.lower()): return rx, ok
+    return None, None
+
+
+def _calibrate(recs, folders):
+    """per group: the lowest margin at which content labels are still >= TARGET_ACC right on folder truth. None = never trusted."""
+    cal = {}
+    for g in TRUTH:
+        pts = []
+        for r in recs:
+            if GROUP.get(r['kind']) != g or not r['csub']: continue
+            _, ok = _truth(g, folders.get(r['handle'], ''))
+            if ok: pts.append((r['conf'], r['csub'] in ok))
+        pts.sort(reverse=True); best, hit, acc = None, 0, None
+        for i, (c, right) in enumerate(pts, 1):
+            hit += right
+            if i >= 30 and hit / i >= TARGET_ACC: best, acc = c, round(hit / i, 3)   # keep lowering the bar while accuracy holds
+        cal[g] = dict(margin=best, acc_above=acc, n_truth=len(pts), overall_acc=round(hit / len(pts), 3) if pts else None)
+    return cal
 
 
 def ingest_pack(d):
-    """d: folder with labels_<kind>.jsonl.gz, emb_<kind>_NN.npy (from the Colab pack). Writes content_labels.jsonl.gz (git) and
-    the int8 embeddings to cutkit/vault/emb/<kind>.npz (git). After this the Drive pack can be deleted."""
+    """d: folder with labels_<kind>.jsonl.gz, emb_<kind>_NN.npy (from the Colab pack). Writes content_labels.jsonl.gz + content_cal.json
+    and the int8 embeddings to cutkit/vault/emb/<kind>.npz (all git). After this the Drive pack can be deleted."""
     import glob, numpy as np
     os.makedirs(EMB, exist_ok=True); out = []
+    with gzip.open(TSV, 'rt', newline='') as fh:
+        folders = {r['handle']: r['folder'] for r in csv.DictReader(fh, delimiter='\t')}
     for lab in sorted(glob.glob(os.path.join(d, 'labels_*.jsonl.gz'))):
         kind = re.search(r'labels_(\w+)\.jsonl', lab).group(1)
         recs = [json.loads(l) for l in gzip.open(lab, 'rt')]
         for r in recs:
-            f, conf = _family(r.get('labels'))
-            m = r.get('m') or {}
-            if kind == 'lut' and m and not m.get('broken'):
+            f, conf = _family(r.get('labels')); m = r.get('m') or {}; ck = kind
+            if kind in ('sfx', 'music') and f:                     # the content decides sfx vs music, not the folder name
+                ck = 'music' if f.startswith('music_') else 'sfx'
+                f = f[6:] if f.startswith('music_') and f != 'music_bed' else f
+            if kind == 'lut' and m and not m.get('broken'):        # LUTs: measured on a chart, no model guess involved
                 f = 'bw' if m.get('bw') else 'teal_orange' if m.get('teal_orange') else 'warm' if m.get('warmth', 0) > 3 else 'cool' if m.get('warmth', 0) < -3 else 'neutral'
                 conf = 1.0
-            out.append(dict(handle=r['handle'], kind=kind, csub=f, conf=conf, labels=r.get('labels', []), m=m, err=r.get('err')))
+            out.append(dict(handle=r['handle'], kind=kind, ckind=ck, csub=f, conf=conf, labels=r.get('labels', []), m=m, err=r.get('err')))
         shards = sorted(glob.glob(os.path.join(d, f'emb_{kind}_*.npy')))
         if shards:
             E = np.concatenate([np.load(x) for x in shards])
             if len(E) == len(recs): np.savez_compressed(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E.astype(np.int8))
             else: print('WARN', kind, 'embeddings', len(E), '!= labels', len(recs))
+    cal = _calibrate(out, folders); json.dump(cal, open(CAL, 'w'), indent=1)
+    for r in out:
+        t = (cal.get(GROUP.get(r['kind'])) or {}).get('margin')
+        r['trusted'] = int((r['kind'] == 'lut' and r['conf'] == 1.0) or (t is not None and r['conf'] >= t))
     with gzip.open(LABELS, 'wt') as fh:
         for r in out: fh.write(json.dumps(r) + '\n')
     if os.path.exists(DB): os.remove(DB)
-    _db(); print('content labels for', len(out), 'files')
+    _db(); print('content labels for', len(out), 'files; calibration', cal)
+    print('trusted:', sorted(collections.Counter((r['kind'], r['trusted']) for r in out).items()))
 
 
 def like(handle, n=8):
@@ -217,26 +262,29 @@ def like(handle, n=8):
     return ['no embedding for this handle (pack not ingested, or kind has none)']
 
 
-TRUTH = [(r'bm productora/impacts', {'impact', 'drop', 'braam'}), (r'bm productora/swishes', {'whoosh'}), (r'bm productora/ambience', {'ambience'}),
-         (r'sfx collection/hits', {'impact', 'drop', 'braam'}), (r'notificaciones', {'ui'}), (r'riser', {'riser'}), (r'whoosh', {'whoosh'}),
-         (r'heartbeat', {'heartbeat'}), (r'meme', {'meme', 'voice', 'not_sfx_carhorn', 'music_bed'}), (r'glitch', {'glitch'})]
-
-
 def validate():
-    """curated folders / unambiguous names as ground truth -> accuracy of the content family, per truth group"""
-    con = _db(); rows = con.execute("SELECT a.folder || '/' || a.name, c.csub FROM a JOIN c ON c.handle=a.handle WHERE a.kind='sfx'").fetchall()
-    out = []
-    for rx, ok in TRUTH:
-        hit = [cs for t, cs in rows if re.search(rx, t.lower())]
-        if hit: out.append(f'{rx:28s} n={len(hit):4d}  content agrees {sum(c in ok for c in hit) / len(hit) * 100:5.1f}%   top: {collections.Counter(hit).most_common(3)}')
-    return out or ['no content labels yet']
+    """content family vs curated-folder truth, per truth group: overall and above the calibrated margin"""
+    CT = _content()
+    if not CT: return ['no content labels yet']
+    cal = json.load(open(CAL)) if os.path.exists(CAL) else {}
+    con = _db(); fold = dict(con.execute('SELECT handle, folder FROM a').fetchall()); out = [f'calibration: {cal}']
+    for g, rules in TRUTH.items():
+        for rx, ok in rules:
+            hit = [d for h, d in CT.items() if GROUP.get(d['kind']) == g and re.search(rx, fold.get(h, '').lower())]
+            if not hit: out.append(f'{g:5s} {rx[:44]:44s} n=   0'); continue
+            tr = [d for d in hit if d.get('trusted')]
+            out.append(f"{g:5s} {rx[:44]:44s} n={len(hit):4d} all {sum(d['csub'] in ok for d in hit) / len(hit) * 100:5.1f}%  "
+                       f"trusted {len(tr):4d} @ {(sum(d['csub'] in ok for d in tr) / len(tr) * 100) if tr else 0:5.1f}%  "
+                       f"top {collections.Counter(d['csub'] for d in hit).most_common(3)}")
+    return out
 
 
 def _fmt(r, info=None):
     h, kind, sub, size, name, folder = r
-    cr = _CON.execute('SELECT csub, conf, m FROM c WHERE handle=?', (h,)).fetchone() if _CON else None
+    cr = (_CON or _db()).execute('SELECT csub, trusted, m, ckind FROM c WHERE handle=?', (h,)).fetchone()
     if cr and cr[0]:
-        sub = f'{cr[0]}' + ('' if cr[0] == sub else f'(name:{sub})')
+        if cr[1]: kind, sub = cr[3] or kind, cr[0] + ('' if cr[0] == sub else f'(name:{sub})')     # measured and trusted: content wins
+        else: sub = f'{sub}(content?:{cr[0]})'                                                    # below calibrated margin: hint only
         if not info and cr[2]: info = cr[2]
     sz = f'{size / 1e6:.1f}M' if size >= 1e6 else f'{size / 1e3:.0f}K'
     extra = ''
@@ -253,13 +301,13 @@ _CON = None
 def find(q, kind=None, sub=None, lane=None, n=10, ext=None):
     global _CON
     con = _db(); _CON = con; args = []; where = []
-    if kind: where.append('a.kind=?'); args.append(kind)
-    if sub: where.append("(COALESCE((SELECT csub FROM c WHERE c.handle=a.handle), a.sub)=?)"); args.append(sub)
+    if kind: where.append("(COALESCE((SELECT ckind FROM c WHERE c.handle=a.handle AND c.trusted=1), a.kind)=?)"); args.append(kind)
+    if sub: where.append("(COALESCE((SELECT csub FROM c WHERE c.handle=a.handle AND c.trusted=1), a.sub)=?)"); args.append(sub)
     if lane: where.append("a.lanes LIKE ?"); args.append(f'%{lane}%')
     if ext: where.append('a.ext=?'); args.append(ext)
     if q:
         terms = ' '.join(f'"{t}"*' for t in re.findall(r'\w+', q))
-        sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM f JOIN a ON a.handle=f.handle LEFT JOIN p ON p.handle=a.handle WHERE f MATCH ? {'AND ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL AND NOT EXISTS (SELECT 1 FROM c WHERE c.handle=a.handle)), bm25(f) LIMIT ?"
+        sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM f JOIN a ON a.handle=f.handle LEFT JOIN p ON p.handle=a.handle WHERE f MATCH ? {'AND ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL AND NOT EXISTS (SELECT 1 FROM c WHERE c.handle=a.handle AND c.trusted=1)), bm25(f) LIMIT ?"
         args = [terms] + args + [n]
     else:
         sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM a LEFT JOIN p ON p.handle=a.handle {'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL), a.dups DESC, a.size LIMIT ?"

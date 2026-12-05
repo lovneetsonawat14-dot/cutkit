@@ -25,24 +25,48 @@ def drive_service():
 def fetch(svc, fid, dst):
     from googleapiclient.http import MediaIoBaseDownload
     req = svc.files().get_media(fileId=fid, supportsAllDrives=True)
-    with open(dst, 'wb') as fh:
-        dl = MediaIoBaseDownload(fh, req, chunksize=32 * 1024 * 1024); done = False
-        while not done: _, done = dl.next_chunk()
+    try:
+        with open(dst, 'wb') as fh:
+            dl = MediaIoBaseDownload(fh, req, chunksize=32 * 1024 * 1024); done = False
+            while not done: _, done = dl.next_chunk()
+    except Exception:
+        if os.path.exists(dst): os.remove(dst)          # never leave half files on the Colab disk
+        raise
     return dst
+
+
+_TOK = dict(t=None, at=0); _TOK_LOCK = threading.Lock()
+def drive_token():
+    """bearer token of the Colab sign-in, refreshed every 30 min (tokens live 60)"""
+    with _TOK_LOCK:
+        if _TOK['t'] is None or time.time() - _TOK['at'] > 1800:
+            import google.auth, google.auth.transport.requests
+            cr, _ = google.auth.default(); cr.refresh(google.auth.transport.requests.Request())
+            _TOK.update(t=cr.token, at=time.time())
+        return _TOK['t']
+
+
+def media_url(fid): return f'https://www.googleapis.com/drive/v3/files/{fid}?alt=media&supportsAllDrives=true'
 
 
 # ------------------------------------------------------------------ models
 class Models:
-    def __init__(self, dev='cuda'):
+    def __init__(self, dev=None):
         import torch
+        dev = dev or ('cuda' if torch.cuda.is_available() else 'cpu')
+        if dev == 'cpu': print('WARNING: no GPU - Runtime > Change runtime type > T4 GPU (CPU works but is ~20x slower)')
         from transformers import ClapModel, ClapProcessor, CLIPModel, CLIPProcessor
         self.torch, self.dev = torch, dev
         self.clap = ClapModel.from_pretrained('laion/larger_clap_general').to(dev).eval()
         self.clap_p = ClapProcessor.from_pretrained('laion/larger_clap_general')
-        self.clip = CLIPModel.from_pretrained('openai/clip-vit-large-patch14', torch_dtype=torch.float16).to(dev).eval()
+        self.dt = torch.float16 if dev == 'cuda' else torch.float32
+        self.clip = CLIPModel.from_pretrained('openai/clip-vit-large-patch14', torch_dtype=self.dt).to(dev).eval()
         self.clip_p = CLIPProcessor.from_pretrained('openai/clip-vit-large-patch14')
 
-    def _n(self, x): x = x.float(); return (x / x.norm(dim=-1, keepdim=True)).cpu().numpy()
+    def _n(self, x):
+        if not hasattr(x, 'norm'):   # newer transformers return an output object instead of the projected tensor
+            x = next(getattr(x, a) for a in ('text_embeds', 'image_embeds', 'audio_embeds', 'pooler_output') if getattr(x, a, None) is not None)
+        x = x.float(); return (x / x.norm(dim=-1, keepdim=True)).cpu().numpy()
 
     def clap_text(self, phrases):
         with self.torch.no_grad():
@@ -64,7 +88,7 @@ class Models:
     def clip_image(self, imgs):    # list of PIL images
         with self.torch.no_grad():
             p = self.clip_p(images=imgs, return_tensors='pt').to(self.dev)
-            return self._n(self.clip.get_image_features(pixel_values=p['pixel_values'].half()))
+            return self._n(self.clip.get_image_features(pixel_values=p['pixel_values'].to(self.dt)))
 
 
 def vocab_matrix(models, kind, vocab):
@@ -100,10 +124,13 @@ def audio_metrics(path, music=False):
     return seg.astype(np.float32), m
 
 
-def video_frames(path, n=3):
+def video_frames(path, n=3, headers=None):
+    """path can be a local file or the Drive media URL (+ auth header): ffmpeg then reads only the byte ranges it needs
+    (index + 3 keyframes), not the whole file"""
     from PIL import Image
-    pr = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate',
-                                    '-of', 'json', path], capture_output=True, text=True).stdout or '{}')
+    H = ['-headers', headers] if headers else []
+    pr = json.loads(subprocess.run(['ffprobe', '-v', 'error'] + H + ['-show_entries', 'format=duration:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate',
+                                    '-of', 'json', path], capture_output=True, text=True, timeout=180).stdout or '{}')
     v = [s for s in pr.get('streams', []) if s.get('codec_type') == 'video']
     if not v: return [], {}
     v = v[0]; dur = float(pr.get('format', {}).get('duration') or 0); w, h = v.get('width', 0), v.get('height', 0)
@@ -112,8 +139,8 @@ def video_frames(path, n=3):
     frames = []
     for k in range(n):
         t = dur * (k + 1) / (n + 1) if dur > 0 else 0
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t:.2f}', '-i', path, '-frames:v', '1', '-vf', 'scale=320:-2', '-f', 'image2pipe', '-vcodec', 'png', '-'],
-                             capture_output=True).stdout
+        raw = subprocess.run(['ffmpeg', '-v', 'error'] + H + ['-ss', f'{t:.2f}', '-i', path, '-frames:v', '1', '-vf', 'scale=320:-2', '-f', 'image2pipe', '-vcodec', 'png', '-'],
+                             capture_output=True, timeout=180).stdout
         if raw: frames.append(Image.open(io.BytesIO(raw)).convert('RGB'))
     if frames:
         a = np.stack([np.asarray(f.resize((160, 90)), np.float32) for f in frames]) / 255
@@ -195,7 +222,8 @@ def q8(v):
     return np.clip(np.round(v / n * 127), -127, 127).astype(np.int8)
 
 
-def run(rows, kind, svc, models, vocab, limit=None, workers=6):
+def run(rows, kind, svc, models, vocab, limit=None, workers=None):
+    workers = workers or (12 if kind == 'video' else 6)
     os.makedirs(OUT, exist_ok=True)
     from PIL import Image; Image.MAX_IMAGE_PIXELS = None
     D = 512 if kind in ('sfx', 'music') else 768 if kind != 'archive' else 1
@@ -213,8 +241,18 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=6):
         def producer(part):
             for r in part:
                 dst = os.path.join(tmp, r['handle'] + '.' + (r['ext'] or 'bin'))
-                try: fetch(svc, r['id'], dst); q.put((r, dst, None))
-                except Exception as e: q.put((r, None, str(e)[:120]))
+                try:
+                    if kind == 'video':        # measured right here, in parallel; whole-file download only if range reads fail
+                        frs, m = [], {}
+                        try: frs, m = video_frames(media_url(r['id']), headers=f'Authorization: Bearer {drive_token()}\r\n')
+                        except Exception: pass
+                        if not frs:
+                            fetch(svc, r['id'], dst)
+                            try: frs, m = video_frames(dst); m['full_dl'] = 1
+                            finally: os.path.exists(dst) and os.remove(dst)
+                        q.put((r, ('frames', frs, m), None))
+                    else: fetch(svc, r['id'], dst); q.put((r, dst, None))
+                except Exception as e: q.put((r, None, (type(e).__name__ + ': ' + str(e))[:120]))
         parts = [chunk[i::workers] for i in range(workers)]
         ths = [threading.Thread(target=producer, args=(p,), daemon=True) for p in parts]; [t.start() for t in ths]
         recs, embs = [], []; batch = []
@@ -236,7 +274,7 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=6):
                     if wav is not None: batch.append((rec, path, wav))
                     else: recs.append(rec); embs.append(np.zeros(D, np.int8))
                 elif kind == 'video':
-                    frs, m = video_frames(path); rec['m'] = m
+                    _, frs, m = path; path = None; rec['m'] = m
                     if frs: batch.append((rec, path, frs[len(frs) // 2]))          # middle frame for the embedding
                     else: recs.append(rec); embs.append(np.zeros(D, np.int8))
                 elif kind == 'image':
@@ -260,5 +298,7 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=6):
         with gzip.open(name + '.jsonl.gz', 'wt') as f:
             for r in recs: f.write(json.dumps(r) + '\n')
         if kind != 'archive': np.save(name + '.npy', np.stack(embs))
-        print(f'{kind} chunk {c0 // CHUNK}: {len(recs)} files in {time.time() - t_start:.0f}s, errors {sum("err" in r for r in recs)}', flush=True)
+        dt = time.time() - t_start; left = (len(rows) - c0 - len(chunk)) / max(1, len(chunk)) * dt
+        print(f'{kind} chunk {c0 // CHUNK}: {len(recs)} files in {dt:.0f}s, errors {sum("err" in r for r in recs)}, '
+              f'{kind} left ~{left / 3600:.1f} h', flush=True)
         if limit: return recs

@@ -12,7 +12,7 @@ code = lambda s: dict(cell_type='code', metadata={}, execution_count=None, outpu
 cells = [
  md("# cutkit vault tagger\nLabels every catalogued asset by what it **sounds / looks like** (not its file name) and writes small result files to "
     "`MyDrive/cutkit_vault/out/`.\n\n1. Runtime → Change runtime type → **T4 GPU**.\n2. Runtime → **Run all**. Approve the two Google sign-in prompts (Drive files + Drive mount).\n"
-    "3. Cell 6 is a quick self-test (8 files per kind) - check it prints labels, then the full run continues by itself.\n"
+    "3. The cell starting `# self-test` prints 8 labelled files per kind - check they look sane, then the full run continues by itself.\n"
     "4. If Colab disconnects, just **Run all** again: finished chunks are skipped.\n\nOrder: sfx → music → LUTs → fonts → images → videos (biggest, last) → archives.\n\n**Space:** nothing goes to your PC. Each asset is downloaded to Colab's temporary disk, measured, and deleted at once (≤30 on disk at a time); model weights live in Colab's cache and vanish with the session. Your Drive holds only the results: ~45 MB while tagging, briefly ~90 MB while packing, ~45 MB once packed, and **0** after Claude pulls the pack and you delete `cutkit_vault`."),
  code("!pip -q install pyloudnorm\nfrom google.colab import drive\ndrive.mount('/content/drive')"),
  code("%%writefile vocab.py\n" + open(os.path.join(HERE, 'vocab.py')).read()),
@@ -20,8 +20,9 @@ cells = [
  code("import base64, gzip, csv, io\nCAT = '" + cat + "'\nrows = list(csv.DictReader(io.StringIO(gzip.decompress(base64.b64decode(CAT)).decode()), delimiter='\\t'))\n"
       "for r in rows: r['size'] = int(r['size'])\nfrom collections import Counter; print(len(rows), Counter(r['kind'] for r in rows))"),
  code("import tagger, vocab\nsvc = tagger.drive_service()\nmodels = tagger.Models()\n"
-      "V = dict(sfx=vocab.SFX, music=vocab.MUSIC, video=vocab.VIDEO, image=vocab.IMAGE, font=vocab.FONT, lut=None, archive=None)\nprint('models ready')"),
- code("# self-test: 8 files per kind, printed, nothing written to Drive\nimport json\ntagger.OUT = '/content/selftest'\n"
+      "V = dict(sfx=vocab.AUDIO, music=vocab.AUDIO, video=vocab.VIDEO, image=vocab.IMAGE, font=vocab.FONT, lut=None, archive=None)\nprint('models ready')"),
+ code("# self-test: 8 files per kind, printed, nothing written to Drive\nimport json, numpy as np\ntagger.OUT = '/content/selftest'\n"
+      "assert models.clap_text(['a car horn']).shape[1] == 512 and models.clip_text(['smoke']).shape[1] == 768, 'model output shape changed - tell Claude'\n"
       "for k in ['sfx', 'music', 'lut', 'font', 'image', 'video']:\n    recs = tagger.run(rows, k, svc, models, V[k], limit=8)\n"
       "    for r in (recs or [])[:8]: print(k, r['handle'], (r.get('labels') or [[None]])[0][:2], {x: y for x, y in (r.get('m') or {}).items() if x in ('dur','lufs','attack','tail','wh','alpha','warmth','sat','width_ratio')}, r.get('err', ''))\n"
       "tagger.OUT = '/content/drive/MyDrive/cutkit_vault/out'"),

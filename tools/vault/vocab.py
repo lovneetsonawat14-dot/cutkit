@@ -45,3 +45,8 @@ FONT = {'condensed_bold': ['tall condensed bold sans serif headline font'], 'geo
         'script': ['handwritten script font', 'brush calligraphy font'], 'grunge': ['distressed grunge font', 'stencil military font'],
         'scifi': ['futuristic sci-fi techno font', 'wide extended futuristic font'], 'gothic': ['blackletter gothic font'], 'pixel': ['pixel bitmap font'],
         'comic': ['comic cartoon font'], 'decorative': ['decorative ornamental font'], 'mono': ['monospace code font'], 'nonlatin': ['arabic or chinese script font']}
+
+
+# sfx and music are scored against ONE joint vocabulary: the catalogue's sfx/music split is itself name-based
+# (BM PRODUCTORA impacts/swishes sit in a "music library" folder), so the content decides that too.
+AUDIO = {**SFX, **{'music_' + k: v for k, v in MUSIC.items()}}
