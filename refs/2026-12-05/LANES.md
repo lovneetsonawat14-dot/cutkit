@@ -14,5 +14,5 @@ reason is written down; drifting into one is not.
 
 Dune lane type, measured from the client trailers (crt 134-138 s, pct 126-131 s): wide-tracked geometric caps
 (~0.45 em), muted gold (190,182,139) on dark, cap 0.034 of the short side on the 16:9 master; payoff line heavy with tight
-tracking ("OUT NOW"). Built as captions.TitleCard, with a contrast bed so gold survives bright sand (Cut #2's 0.5 s frame).
+tracking ("OUT NOW"). Built as captions.TitleCard. Contrast comes from colour, not shadow (Daemon: "no harsh shadows, use contrasting colors"): TitleCard.place tries heights and the lane palette and keeps the best worst-case contrast - spice brown on bright sand (4.99:1), ice blue on the dark offline shot (5.15:1), ice blue on Leto (2.9:1 worst case, against his gold trim).
 Comparison: captions/lane_compare.jpg (left of each pair: Cut #2 as shipped; right: lane look).

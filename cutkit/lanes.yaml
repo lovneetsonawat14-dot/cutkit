@@ -4,8 +4,9 @@ prestige-scifi:
   members: [r13 framegasm Dune, r14 Dune Pt3 countdown, client trailers (Dune Awakening CRT/PCT/accolades)]
   feel: cinema first; the footage is the star; type is rare and quiet, like a trailer card
   type: 'captions.TitleCard - Montserrat 500 caps tracked 0.45 em for the set-up line, 800 with tight tracking for the payoff line
-    (client "FINALLY ON CONSOLE" / "OUT NOW"); muted gold (214,200,150) + warm glow; blur-in, tracking keeps opening; contrast
-    bed to >= 4.5:1 on bright sand'
+    (client "FINALLY ON CONSOLE" / "OUT NOW"); blur-in, tracking keeps opening. NO shadow beds (Daemon 2026-12-05) -
+    contrast comes from colour: TitleCard.place picks height + palette colour by worst-case contrast (gold, deep spice brown,
+    Blood-and-Ice blue, night teal); glow only on light type over dark ground'
   colour: 'orange/teal grade; red duotone silhouette inserts (r14); no neon, no pink'
   motion: 'slow pushes, zoom-through on worm beats, silence before the hit; r14 counts fast (1.78 cuts/s), r13 breathes (0.46/s)'
   voice: narration or the game's own VO carries the facts (narration-led-facts)
