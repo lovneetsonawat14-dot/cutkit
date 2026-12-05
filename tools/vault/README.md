@@ -24,3 +24,14 @@ What it measures:
 - LUT families come from measurement on a test chart, not a model. `.3dl` / `.look` files (122) are not parsed yet.
 - `.rar` archives (33) can't be listed in Colab without extra tools; `.zip` can.
 - sfx vs music is decided by content too: the catalogue put BM PRODUCTORA's SFX under "music library".
+
+## First real run (2026-12-06) - what the outside check said
+- Ran: sfx 3,624, music 3,024, LUTs 4,853, fonts 11,766, images 8,925, videos 500 of 14,360 (stopped there by choice).
+- Zero-shot audio labels (CLAP vs text phrases): **35.5 % right** on 943 curated-folder files -> trusted for nothing. Kept only as hints.
+- Replaced for audio by a classifier learned from curated folders (`cutkit/vault_learn.py`), scored leave-one-folder-out:
+  - trusted: ambience 94 %, glitch 92 %, meme-pack sounds 93 %, music 92 % (held-out precision above each class threshold)
+  - NOT trusted, names still win: hit 37 %, whoosh 33 %, riser 6 %, ui 46 % - packs disagree on hit vs whoosh (transition hits, whoosh-hits)
+- Trusted now: 1,720 sfx + 1,476 music rows (BM PRODUCTORA ambience/glitch moved from "music" to sfx), 4,728 LUTs (measured).
+- Horn: car/air/party horns that the name rule called "braam" now read `meme(name:braam)`. Inception Horns sits in a meme pack, so it
+  reads meme too - find braams with `like <a good braam>` (nearest by sound), which returns suspense/braam-type sounds.
+- Fonts, images, the 500 videos: no curated-folder truth yet -> labels are hints; measured numbers (width/ink, wh/alpha/luma) are exact.

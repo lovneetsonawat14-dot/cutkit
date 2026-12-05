@@ -1,0 +1,56 @@
+{
+ "audio": {
+  "margin": null,
+  "acc_above": null,
+  "n_truth": 943,
+  "overall_acc": 0.355
+ },
+ "video": {
+  "margin": null,
+  "acc_above": null,
+  "n_truth": 0,
+  "overall_acc": null
+ },
+ "audio_learned": {
+  "method": "learned on curated folders, leave-one-folder-out",
+  "n_truth": 1933,
+  "classes": {
+   "ambience": {
+    "threshold": 0.7,
+    "precision": 0.943,
+    "n": 105
+   },
+   "glitch": {
+    "threshold": 0.6,
+    "precision": 0.915,
+    "n": 176
+   },
+   "hit": {
+    "threshold": null,
+    "precision": 0.373
+   },
+   "meme": {
+    "threshold": 0.5,
+    "precision": 0.925,
+    "n": 561
+   },
+   "music": {
+    "threshold": 0.8,
+    "precision": 0.918,
+    "n": 158
+   },
+   "riser": {
+    "threshold": null,
+    "precision": 0.064
+   },
+   "ui": {
+    "threshold": null,
+    "precision": 0.457
+   },
+   "whoosh": {
+    "threshold": null,
+    "precision": 0.33
+   }
+  }
+ }
+}

@@ -217,7 +217,7 @@ def ingest_pack(d):
     """d: folder with labels_<kind>.jsonl.gz, emb_<kind>_NN.npy (from the Colab pack). Writes content_labels.jsonl.gz + content_cal.json
     and the int8 embeddings to cutkit/vault/emb/<kind>.npz (all git). After this the Drive pack can be deleted."""
     import glob, numpy as np
-    os.makedirs(EMB, exist_ok=True); out = []
+    os.makedirs(EMB, exist_ok=True); out = []; EMBS = {}
     with gzip.open(TSV, 'rt', newline='') as fh:
         folders = {r['handle']: r['folder'] for r in csv.DictReader(fh, delimiter='\t')}
     for lab in sorted(glob.glob(os.path.join(d, 'labels_*.jsonl.gz'))):
@@ -235,12 +235,21 @@ def ingest_pack(d):
         shards = sorted(glob.glob(os.path.join(d, f'emb_{kind}_*.npy')))
         if shards:
             E = np.concatenate([np.load(x) for x in shards])
-            if len(E) == len(recs): np.savez_compressed(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E.astype(np.int8))
+            if len(E) == len(recs): EMBS[kind] = E; np.savez_compressed(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E.astype(np.int8))
             else: print('WARN', kind, 'embeddings', len(E), '!= labels', len(recs))
-    cal = _calibrate(out, folders); json.dump(cal, open(CAL, 'w'), indent=1)
+    cal = _calibrate(out, folders)
     for r in out:
         t = (cal.get(GROUP.get(r['kind'])) or {}).get('margin')
         r['trusted'] = int((r['kind'] == 'lut' and r['conf'] == 1.0) or (t is not None and r['conf'] >= t))
+    au = [r for r in out if r['kind'] in ('sfx', 'music')]                 # zero-shot audio failed its check -> learned labels
+    if au and all(k in EMBS for k in ('sfx', 'music')):
+        from cutkit import vault_learn
+        pos = {k: {h: i for i, h in enumerate(r['handle'] for r in out if r['kind'] == k)} for k in ('sfx', 'music')}   # align rows to embeddings
+        res, cal['audio_learned'] = vault_learn.learn(au, np.stack([EMBS[r['kind']][pos[r['kind']][r['handle']]] for r in au]), folders)
+        for r, (c, p, tr) in zip(au, res):
+            r['zs'] = r['csub']; r['csub'], r['conf'], r['trusted'] = c, p, tr
+            r['ckind'] = 'music' if c == 'music' else 'sfx' if tr else r['kind']
+    json.dump(cal, open(CAL, 'w'), indent=1)
     with gzip.open(LABELS, 'wt') as fh:
         for r in out: fh.write(json.dumps(r) + '\n')
     if os.path.exists(DB): os.remove(DB)
@@ -267,8 +276,23 @@ def validate():
     CT = _content()
     if not CT: return ['no content labels yet']
     cal = json.load(open(CAL)) if os.path.exists(CAL) else {}
-    con = _db(); fold = dict(con.execute('SELECT handle, folder FROM a').fetchall()); out = [f'calibration: {cal}']
+    con = _db(); fold = dict(con.execute('SELECT handle, folder FROM a').fetchall())
+    out = [f"zero-shot margins: { {k: v for k, v in cal.items() if k != 'audio_learned'} }"]
+    if 'audio_learned' in cal:
+        out.append('learned audio classes (held-out precision; trusted only where threshold is set):')
+        out += [f"  {c:9s} {v}" for c, v in cal['audio_learned']['classes'].items()]
+    if 'audio_learned' in cal:                                 # audio: learned class vs folder truth (train-set fit; held-out numbers are above)
+        from cutkit import vault_learn
+        per = collections.defaultdict(list)
+        for h, d in CT.items():
+            if d['kind'] in ('sfx', 'music'):
+                c, src = vault_learn.truth(fold.get(h, ''), d.get('m') or {})
+                if c and not src.startswith('music>'): per[(c, src)].append(d)
+        for (c, src), ds in sorted(per.items()):
+            tr = [d for d in ds if d.get('trusted')]
+            out.append(f"audio {src[:40]:40s} truth={c:8s} n={len(ds):4d} trusted {len(tr):3d}  top {collections.Counter(d['csub'] for d in ds).most_common(2)}")
     for g, rules in TRUTH.items():
+        if g == 'audio' and 'audio_learned' in cal: continue
         for rx, ok in rules:
             hit = [d for h, d in CT.items() if GROUP.get(d['kind']) == g and re.search(rx, fold.get(h, '').lower())]
             if not hit: out.append(f'{g:5s} {rx[:44]:44s} n=   0'); continue
