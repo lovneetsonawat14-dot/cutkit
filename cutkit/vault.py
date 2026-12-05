@@ -11,6 +11,11 @@ searchable index, so an edit can pick and grab assets in a couple of tool calls 
     python -m cutkit.vault ingest FILE HANDLE          # move a fetched file into the cache + measure it (dur, LUFS, ...)
     python -m cutkit.vault path HANDLE                 # cached path (jobs call vault.path('h1'))
     python -m cutkit.vault stats                       # counts per kind/sub (a 30-line overview)
+    python -m cutkit.vault ingest-pack DIR             # content labels from the Colab tagger (tools/vault/vault_tagger.ipynb)
+    python -m cutkit.vault like HANDLE -n 8            # nearest by content (sound/look), needs the pack's embeddings
+    python -m cutkit.vault validate                    # content labels vs curated folders (outside check of the labels)
+Content beats names: once the pack is in, every row carries 'csub' (family from what the file sounds/looks like, e.g.
+Horn 1.mp3 -> not_sfx_carhorn) plus measured metrics, and search ranks and filters on those.
 
 Handles are the first 7 characters of the Drive ID (unique in this catalogue; the build checks).
 Junk (.DS_Store, ._ files, Thumbs.db, peak files .pk/.sfk/.pek, .mctemp, swf/html/url) is dropped at build; exact
@@ -136,6 +141,7 @@ def _db():
     con.execute(f"CREATE TABLE a ({', '.join(c + (' INTEGER' if c in ('size', 'dups') else ' TEXT') for c in COLS)})")
     con.execute("CREATE VIRTUAL TABLE f USING fts5(handle UNINDEXED, text, tokenize='porter unicode61')")
     con.execute("CREATE TABLE p (handle TEXT PRIMARY KEY, path TEXT, info TEXT)")
+    con.execute("CREATE TABLE c (handle TEXT PRIMARY KEY, csub TEXT, conf REAL, labels TEXT, m TEXT)")
     with gzip.open(TSV, 'rt', newline='') as fh:
         for r in csv.DictReader(fh, delimiter='\t'):
             con.execute(f"INSERT INTO a VALUES ({','.join('?' * len(COLS))})", [r[c] for c in COLS])
@@ -144,29 +150,116 @@ def _db():
         for line in open(PROBE):
             d = json.loads(line); con.execute("INSERT OR REPLACE INTO p VALUES (?, ?, ?)", (d['handle'], d.get('path', ''), json.dumps(d['info'])))
     con.execute("CREATE INDEX ak ON a(kind, sub)"); con.execute("CREATE INDEX ah ON a(handle)"); con.commit()
+    if os.path.exists(LABELS): _load_labels(con)
     return con
+
+
+LABELS = os.path.join(VDIR, 'content_labels.jsonl.gz')     # committed: content family + conf + top labels + metrics per handle
+EMB = os.path.join(os.path.expanduser('~'), '.cutkit', 'emb')
+
+
+def _family(labels):
+    """content family = the family that wins the top-3 by summed score; conf = its share of the top-3 score"""
+    if not labels: return None, 0.0
+    agg = collections.Counter()
+    for f, _, sc in labels[:3]: agg[f] += max(sc, 0)
+    f, v = agg.most_common(1)[0]; tot = sum(agg.values()) or 1
+    return f, round(v / tot, 2)
+
+
+def _load_labels(con):
+    with gzip.open(LABELS, 'rt') as fh:
+        for line in fh:
+            d = json.loads(line)
+            con.execute('INSERT OR REPLACE INTO c VALUES (?,?,?,?,?)', (d['handle'], d.get('csub'), d.get('conf', 0), json.dumps(d.get('labels', [])), json.dumps(d.get('m', {}))))
+            extra = ' '.join([d.get('csub') or ''] + [p for _, p, _ in d.get('labels', [])[:3]])
+            con.execute("INSERT INTO f VALUES (?, ?)", (d['handle'], 'content ' + extra))
+    con.commit()
+
+
+def ingest_pack(d):
+    """d: folder with labels_<kind>.jsonl.gz, emb_<kind>_NN.npy (from the Colab pack). Writes content_labels.jsonl.gz (git) and
+    the embeddings to ~/.cutkit/emb/<kind>.npz (handles + float16 matrix)."""
+    import glob, numpy as np
+    os.makedirs(EMB, exist_ok=True); out = []
+    for lab in sorted(glob.glob(os.path.join(d, 'labels_*.jsonl.gz'))):
+        kind = re.search(r'labels_(\w+)\.jsonl', lab).group(1)
+        recs = [json.loads(l) for l in gzip.open(lab, 'rt')]
+        for r in recs:
+            f, conf = _family(r.get('labels'))
+            m = r.get('m') or {}
+            if kind == 'lut' and m and not m.get('broken'):
+                f = 'bw' if m.get('bw') else 'teal_orange' if m.get('teal_orange') else 'warm' if m.get('warmth', 0) > 3 else 'cool' if m.get('warmth', 0) < -3 else 'neutral'
+                conf = 1.0
+            out.append(dict(handle=r['handle'], kind=kind, csub=f, conf=conf, labels=r.get('labels', []), m=m, err=r.get('err')))
+        shards = sorted(glob.glob(os.path.join(d, f'emb_{kind}_*.npy')))
+        if shards:
+            E = np.concatenate([np.load(x) for x in shards])
+            if len(E) == len(recs): np.savez(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E)
+            else: print('WARN', kind, 'embeddings', len(E), '!= labels', len(recs))
+    with gzip.open(LABELS, 'wt') as fh:
+        for r in out: fh.write(json.dumps(r) + '\n')
+    if os.path.exists(DB): os.remove(DB)
+    _db(); print('content labels for', len(out), 'files')
+
+
+def like(handle, n=8):
+    import numpy as np, glob
+    for z in glob.glob(os.path.join(EMB, '*.npz')):
+        Z = np.load(z); H = Z['handles']; i = np.where(H == handle)[0]
+        if not len(i): continue
+        E = Z['E'].astype(np.float32); E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-8; s = E @ E[i[0]]; o = [j for j in np.argsort(-s) if H[j] != handle][:n]
+        con = _db(); out = []
+        for j in o:
+            r = con.execute('SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM a LEFT JOIN p ON p.handle=a.handle WHERE a.handle=?', (str(H[j]),)).fetchone()
+            if r: out.append(f'{s[j]:.2f} ' + _fmt(r[:6], r[6]))
+        return out
+    return ['no embedding for this handle (pack not ingested, or kind has none)']
+
+
+TRUTH = [(r'bm productora/impacts', {'impact', 'drop', 'braam'}), (r'bm productora/swishes', {'whoosh'}), (r'bm productora/ambience', {'ambience'}),
+         (r'sfx collection/hits', {'impact', 'drop', 'braam'}), (r'notificaciones', {'ui'}), (r'riser', {'riser'}), (r'whoosh', {'whoosh'}),
+         (r'heartbeat', {'heartbeat'}), (r'meme', {'meme', 'voice', 'not_sfx_carhorn', 'music_bed'}), (r'glitch', {'glitch'})]
+
+
+def validate():
+    """curated folders / unambiguous names as ground truth -> accuracy of the content family, per truth group"""
+    con = _db(); rows = con.execute("SELECT a.folder || '/' || a.name, c.csub FROM a JOIN c ON c.handle=a.handle WHERE a.kind='sfx'").fetchall()
+    out = []
+    for rx, ok in TRUTH:
+        hit = [cs for t, cs in rows if re.search(rx, t.lower())]
+        if hit: out.append(f'{rx:28s} n={len(hit):4d}  content agrees {sum(c in ok for c in hit) / len(hit) * 100:5.1f}%   top: {collections.Counter(hit).most_common(3)}')
+    return out or ['no content labels yet']
 
 
 def _fmt(r, info=None):
     h, kind, sub, size, name, folder = r
+    cr = _CON.execute('SELECT csub, conf, m FROM c WHERE handle=?', (h,)).fetchone() if _CON else None
+    if cr and cr[0]:
+        sub = f'{cr[0]}' + ('' if cr[0] == sub else f'(name:{sub})')
+        if not info and cr[2]: info = cr[2]
     sz = f'{size / 1e6:.1f}M' if size >= 1e6 else f'{size / 1e3:.0f}K'
     extra = ''
     if info:
-        i = json.loads(info); extra = ' ' + ' '.join(f'{k}={v}' for k, v in i.items() if k in ('dur', 'lufs', 'peak_t', 'tone', 'wh', 'alpha'))
+        i = json.loads(info); extra = ' ' + ' '.join(f'{k}={v}' for k, v in i.items() if k in ('dur', 'lufs', 'peak_t', 'attack', 'tail', 'tone', 'wh', 'alpha', 'bpm', 'width_ratio', 'warmth'))
     short = '/'.join(p[:18] for p in folder.split('/')[-2:])
     route = '' if size <= 10_000_000 else ' [PC: >10MB, fetch via the desktop app]'
     return f'{h} {kind}/{sub} {sz}{extra}{route} | {name[:60]} | {short}'
 
 
+_CON = None
+
+
 def find(q, kind=None, sub=None, lane=None, n=10, ext=None):
-    con = _db(); args = []; where = []
+    global _CON
+    con = _db(); _CON = con; args = []; where = []
     if kind: where.append('a.kind=?'); args.append(kind)
-    if sub: where.append('a.sub=?'); args.append(sub)
+    if sub: where.append("(COALESCE((SELECT csub FROM c WHERE c.handle=a.handle), a.sub)=?)"); args.append(sub)
     if lane: where.append("a.lanes LIKE ?"); args.append(f'%{lane}%')
     if ext: where.append('a.ext=?'); args.append(ext)
     if q:
         terms = ' '.join(f'"{t}"*' for t in re.findall(r'\w+', q))
-        sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM f JOIN a ON a.handle=f.handle LEFT JOIN p ON p.handle=a.handle WHERE f MATCH ? {'AND ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL), bm25(f) LIMIT ?"
+        sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM f JOIN a ON a.handle=f.handle LEFT JOIN p ON p.handle=a.handle WHERE f MATCH ? {'AND ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL AND NOT EXISTS (SELECT 1 FROM c WHERE c.handle=a.handle)), bm25(f) LIMIT ?"
         args = [terms] + args + [n]
     else:
         sql = f"SELECT a.handle,a.kind,a.sub,a.size,a.name,a.folder,p.info FROM a LEFT JOIN p ON p.handle=a.handle {'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY (p.info IS NULL), a.dups DESC, a.size LIMIT ?"
@@ -258,3 +351,6 @@ if __name__ == '__main__':
     elif a.cmd == 'ingest': print(ingest(a.args[0], a.args[1]))
     elif a.cmd == 'path': print(path(a.args[0]))
     elif a.cmd == 'stats': print('\n'.join(stats()))
+    elif a.cmd == 'ingest-pack': ingest_pack(a.args[0])
+    elif a.cmd == 'like': print('\n'.join(like(a.args[0], a.n if a.n != 10 else 8)))
+    elif a.cmd == 'validate': print('\n'.join(validate()))
