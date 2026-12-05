@@ -6,3 +6,4 @@ __pycache__/
 cutkit/asr/asr/
 evidence/report.json
 cutkit/asr/models/
+asset_cache/
