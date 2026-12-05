@@ -430,6 +430,70 @@
     per fact was too fast to register (by fact 1 the edit was on fact 3)'
   source: 'Daemon, watching Dune Cut #2 (2026-12-05). r09 works text-heavy because the words ARE the song the viewer is
     already hearing; text is only safe when it duplicates audio'
+- id: text-behind-subject
+  name: Word behind the subject (occlusion matte)
+  job: stop
+  kind: text
+  status: BUILT
+  how: matte.subject_mask (rembg isnet-general-use / u2net_human_seg ONNX) -> matte.behind(frame, text_rgba, mask); cache masks per segment (~6 s/frame on CPU)
+  fails: hair/smoke edges, fast motion blur (mask flicker - smooth over time); covering so many letters that the word stops reading
+  source: 'r05 JEFF 6.7 s, r12 BLACK WIDOW 38.6 s / hawkeye 35.2 s, r13 2.0 s; still test on Dune Leto/Feyd frames (refs/2026-12-05/captions/behind_subject_test.jpg)'
+- id: hook-header
+  name: Persistent hook header bar
+  job: hold
+  kind: text
+  status: SPEC
+  how: static title bar in the top 8-12 % stating the premise for the whole video
+  fails: covering faces; headers longer than ~8 words
+  source: r06 "SHE WOULD SURVIVE A HORROR MOVIE", r10 "STEAL MY $10,000/MONTH INSTAGRAM CONTENT AGENT"
+- id: character-wordmark
+  name: Type that belongs to the character (font, colour, texture, wordmark)
+  job: hold
+  kind: text
+  status: SPEC
+  how: per-character font/colour/texture table in the job; client logo assets for title cards
+  fails: too many styles in one edit without a system
+  source: r12 Loki green / Hawkeye / Black Widow / Hulk; r05 ROCKET red grunge; r02 LOVE red
+- id: perspective-text
+  name: Text on a tracked plane in the scene
+  job: stop
+  kind: text
+  status: SPEC
+  how: track 4 points (LK + RANSAC homography) and warp the text layer onto them
+  fails: planes that leave frame; low-texture surfaces
+  source: r13 skewed text plane 2.0 s, r08 FREE 16.5 s, r11 3D cards
+- id: neon-glow-caption
+  name: Neon glow captions, colour per line
+  job: hold
+  kind: text
+  status: SPEC
+  how: text + blurred colour copies underneath (additive), optional gradient fill; wide extended caps
+  fails: glow over bright skies
+  source: r06 throughout, r07 17.5-42 s
+- id: scramble-reveal
+  name: Scramble/decode word change
+  job: payoff
+  kind: text
+  status: SPEC
+  how: per-letter random glyphs settling left to right over ~0.3-0.5 s
+  fails: on every word - keep for the twist word
+  source: r03 MONEY -> POWER -> LOVE, r06 partial-letter reveals
+- id: colour-isolation
+  name: World goes grey, the point keeps its colour
+  job: payoff
+  kind: grade
+  status: BUILT
+  how: matte.isolate(frame, mask)
+  fails: subjects whose colour is the background colour
+  source: r05 10.2 s (red ROCKET on grey)
+- id: silhouette-flash
+  name: Subject as a white matte for 1-2 frames
+  job: payoff
+  kind: transition
+  status: SPEC
+  how: matte -> fill white, 1-2 frames, on a hit
+  fails: more than once per edit
+  source: r12 37.6 s
 - id: word-onset-captions
   name: Captions that land on the syllable (word-by-word, size = emphasis, rides the subject)
   job: hold
