@@ -155,7 +155,7 @@ def _db():
 
 
 LABELS = os.path.join(VDIR, 'content_labels.jsonl.gz')     # committed: content family + conf + top labels + metrics per handle
-EMB = os.path.join(os.path.expanduser('~'), '.cutkit', 'emb')
+EMB = os.path.join(VDIR, 'emb')     # int8 embeddings live in git (~37 MB once), so nothing has to stay in Drive
 
 
 def _family(labels):
@@ -179,7 +179,7 @@ def _load_labels(con):
 
 def ingest_pack(d):
     """d: folder with labels_<kind>.jsonl.gz, emb_<kind>_NN.npy (from the Colab pack). Writes content_labels.jsonl.gz (git) and
-    the embeddings to ~/.cutkit/emb/<kind>.npz (handles + float16 matrix)."""
+    the int8 embeddings to cutkit/vault/emb/<kind>.npz (git). After this the Drive pack can be deleted."""
     import glob, numpy as np
     os.makedirs(EMB, exist_ok=True); out = []
     for lab in sorted(glob.glob(os.path.join(d, 'labels_*.jsonl.gz'))):
@@ -195,7 +195,7 @@ def ingest_pack(d):
         shards = sorted(glob.glob(os.path.join(d, f'emb_{kind}_*.npy')))
         if shards:
             E = np.concatenate([np.load(x) for x in shards])
-            if len(E) == len(recs): np.savez(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E)
+            if len(E) == len(recs): np.savez_compressed(os.path.join(EMB, f'{kind}.npz'), handles=np.array([r['handle'] for r in recs]), E=E.astype(np.int8))
             else: print('WARN', kind, 'embeddings', len(E), '!= labels', len(recs))
     with gzip.open(LABELS, 'wt') as fh:
         for r in out: fh.write(json.dumps(r) + '\n')

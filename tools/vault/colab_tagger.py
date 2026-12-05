@@ -1,7 +1,7 @@
 """Content tagger for the cutkit asset vault - runs in Google Colab (GPU), where Drive and the model hubs are reachable.
 It reads each catalogued file by Drive ID, looks at / listens to it, and writes compact results back to Drive:
   MyDrive/cutkit_vault/out/<kind>_<chunk>.jsonl.gz   one JSON per file: handle, labels [[family, phrase, score] x5], metrics
-  MyDrive/cutkit_vault/out/<kind>_<chunk>.npy        float16 embeddings (rows in the same order)
+  MyDrive/cutkit_vault/out/<kind>_<chunk>.npy        int8 embeddings, unit-norm x127 (rows in the same order)
   MyDrive/cutkit_vault/out/vocab_<kind>.json/.npy    the descriptor phrases and their text embeddings
 Resumable: chunks already on Drive are skipped. Models: LAION CLAP (laion/larger_clap_general) for audio,
 OpenAI CLIP ViT-L/14 for video frames, images, font specimens and LUT-graded test charts.
@@ -189,6 +189,12 @@ def zip_members(path):
 
 
 # ------------------------------------------------------------------ runner
+def q8(v):
+    """unit-normalise, store as int8 (x127): 4x smaller than float32, cosine ranking unchanged to ~0.01"""
+    v = np.asarray(v, np.float32); n = np.linalg.norm(v) + 1e-8
+    return np.clip(np.round(v / n * 127), -127, 127).astype(np.int8)
+
+
 def run(rows, kind, svc, models, vocab, limit=None, workers=6):
     os.makedirs(OUT, exist_ok=True)
     from PIL import Image; Image.MAX_IMAGE_PIXELS = None
@@ -219,20 +225,20 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=6):
             else: e = models.clip_image([b[2] for b in batch])
             for (rec, _, _), v in zip(batch, e):
                 if fam is not None: rec['labels'] = top_labels(v, fam, phr, E)
-                recs.append(rec); embs.append(v.astype(np.float16))
+                recs.append(rec); embs.append(q8(v))
             batch.clear()
         for _ in range(len(chunk)):
             r, path, err = q.get(); rec = dict(handle=r['handle'])
-            if err: rec['err'] = err; recs.append(rec); embs.append(np.zeros(D, np.float16)); continue
+            if err: rec['err'] = err; recs.append(rec); embs.append(np.zeros(D, np.int8)); continue
             try:
                 if kind in ('sfx', 'music'):
                     wav, m = audio_metrics(path, kind == 'music'); rec['m'] = m
                     if wav is not None: batch.append((rec, path, wav))
-                    else: recs.append(rec); embs.append(np.zeros(D, np.float16))
+                    else: recs.append(rec); embs.append(np.zeros(D, np.int8))
                 elif kind == 'video':
                     frs, m = video_frames(path); rec['m'] = m
                     if frs: batch.append((rec, path, frs[len(frs) // 2]))          # middle frame for the embedding
-                    else: recs.append(rec); embs.append(np.zeros(D, np.float16))
+                    else: recs.append(rec); embs.append(np.zeros(D, np.int8))
                 elif kind == 'image':
                     from PIL import Image
                     im = Image.open(path); rec['m'] = dict(wh=f'{im.width}x{im.height}', alpha=int(im.mode in ('RGBA', 'LA', 'P')))
@@ -242,11 +248,11 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=6):
                 elif kind == 'lut':
                     im, m = lut_metrics(path); rec['m'] = m
                     if im is not None: batch.append((rec, path, im))
-                    else: recs.append(rec); embs.append(np.zeros(D, np.float16))
+                    else: recs.append(rec); embs.append(np.zeros(D, np.int8))
                 elif kind == 'archive':
-                    rec['m'] = zip_members(path); recs.append(rec); embs.append(np.zeros(1, np.float16))
+                    rec['m'] = zip_members(path); recs.append(rec); embs.append(np.zeros(1, np.int8))
             except Exception as e:
-                rec['err'] = (type(e).__name__ + ': ' + str(e))[:160]; recs.append(rec); embs.append(np.zeros(D, np.float16))
+                rec['err'] = (type(e).__name__ + ': ' + str(e))[:160]; recs.append(rec); embs.append(np.zeros(D, np.int8))
             finally:
                 if path and os.path.exists(path): os.remove(path)
             if len(batch) >= 32: flush()

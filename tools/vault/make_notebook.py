@@ -13,7 +13,7 @@ cells = [
  md("# cutkit vault tagger\nLabels every catalogued asset by what it **sounds / looks like** (not its file name) and writes small result files to "
     "`MyDrive/cutkit_vault/out/`.\n\n1. Runtime → Change runtime type → **T4 GPU**.\n2. Runtime → **Run all**. Approve the two Google sign-in prompts (Drive files + Drive mount).\n"
     "3. Cell 6 is a quick self-test (8 files per kind) - check it prints labels, then the full run continues by itself.\n"
-    "4. If Colab disconnects, just **Run all** again: finished chunks are skipped.\n\nOrder: sfx → music → LUTs → fonts → images → videos (biggest, last) → archives."),
+    "4. If Colab disconnects, just **Run all** again: finished chunks are skipped.\n\nOrder: sfx → music → LUTs → fonts → images → videos (biggest, last) → archives.\n\n**Space:** nothing goes to your PC. Each asset is downloaded to Colab's temporary disk, measured, and deleted at once (≤30 on disk at a time); model weights live in Colab's cache and vanish with the session. Your Drive holds only the results: ~45 MB at the peak, ~25 MB once packed, and **0** after Claude pulls the pack and you delete `cutkit_vault`."),
  code("!pip -q install pyloudnorm\nfrom google.colab import drive\ndrive.mount('/content/drive')"),
  code("%%writefile vocab.py\n" + open(os.path.join(HERE, 'vocab.py')).read()),
  code("%%writefile tagger.py\n" + open(os.path.join(HERE, 'colab_tagger.py')).read()),
@@ -32,11 +32,13 @@ cells = [
       "    J = sorted(glob.glob(f'{tagger.OUT}/{k}_*.jsonl.gz'))\n    if not J: continue\n"
       "    with gzip.open(f'{P}/labels_{k}.jsonl.gz', 'wt') as out:\n        for j in J: out.write(gzip.open(j, 'rt').read())\n"
       "    N = [np.load(j.replace('.jsonl.gz', '.npy')) for j in J if os.path.exists(j.replace('.jsonl.gz', '.npy'))]\n"
-      "    if N:\n        E = np.concatenate(N); per = max(1, int(9e6 // (E.shape[1] * 2)))\n"
+      "    if N:\n        E = np.concatenate(N); per = max(1, int(9e6 // E.shape[1]))\n"
       "        for i in range(0, len(E), per): np.save(f'{P}/emb_{k}_{i // per:02d}.npy', E[i:i + per])\n"
       "    print(k, 'packed')\nfor f in ['vocab_sfx', 'vocab_music', 'vocab_video', 'vocab_image', 'vocab_font']:\n"
       "    for ext in ('.json', '.npy'):\n        if os.path.exists(f'{tagger.OUT}/{f}{ext}'): os.system(f'cp {tagger.OUT}/{f}{ext} {P}/')\n"
-      "print('ALL DONE - tell Claude: vault pack is in MyDrive/cutkit_vault/pack')"),
+      "import shutil; shutil.rmtree(tagger.OUT, ignore_errors=True)   # working chunks no longer needed: Drive keeps only the pack\n"
+      "os.system(f'du -sh {P}')\n"
+      "print('ALL DONE - tell Claude: vault pack is in MyDrive/cutkit_vault/pack (delete it after Claude confirms the pull)')"),
 ]
 nb = dict(cells=cells, metadata=dict(accelerator='GPU', colab=dict(provenance=[], gpuType='T4'), kernelspec=dict(name='python3', display_name='Python 3')), nbformat=4, nbformat_minor=5)
 out = os.path.join(ROOT, 'tools', 'vault', 'vault_tagger.ipynb'); json.dump(nb, open(out, 'w')); print(out, os.path.getsize(out) // 1024, 'KB')
