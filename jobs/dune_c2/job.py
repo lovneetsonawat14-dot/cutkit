@@ -23,9 +23,7 @@ from cutkit import render, lanes
 
 # KNOWN ISSUE (Daemon, 2026-12-05): this render used r09's hype-character type on prestige footage without a reason, and
 # runs facts with no narration. The re-cut uses LANE below with captions.TitleCard and a VO. Kept for the record.
-LANE = 'prestige-scifi'
-BORROW = [('word-onset-captions', 'hype-character', 'only for the game VO line, where the text duplicates the voice')]
-lanes.check(LANE, BORROW)
+LANE = 'prestige_scifi'     # declared after the fact; this render FAILS the intent gate (jobs/dune_c2/manifest_shipped_v1.json)
 
 SRC, STEMS, VO, WORK = sys.argv[1:5]
 MODE = sys.argv[5] if len(sys.argv) > 5 else 'all'

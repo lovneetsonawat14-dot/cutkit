@@ -1,0 +1,113 @@
+lane: prestige_scifi
+authored:
+  feel: cinema first; the footage is the star; type is rare and quiet, like a trailer card
+  type:
+    card: captions.TitleCard
+    fonts:
+    - Montserrat 500 caps, tracking 0.45 em (set-up line)
+    - Montserrat 800, tight tracking (payoff line)
+    ink:
+    - - 214
+      - 200
+      - 150
+    - - 46
+      - 24
+      - 12
+    - - 196
+      - 226
+      - 240
+    - - 16
+      - 40
+      - 56
+    source: client CRT 134-138 s / PCT 126-131 s title cards; r13 green distressed title
+  contrast: 'by colour, never a shadow bed: TitleCard.place picks height + ink by worst-case contrast >= 3:1'
+  grade: orange/teal; red duotone silhouette inserts (r14)
+  motion: slow pushes; silence before the hit; r14 counts fast, r13 breathes
+  voice: narration or the game VO carries facts; on-screen text echoes the stressed word
+  techniques:
+  - silence-punctuation
+  - duotone-silhouette
+  - heavy-ease-moves
+  - narration-led-facts
+  - text-behind-subject
+  avoid:
+  - pop-in kinetic stacks
+  - neon/pink accents
+  - menu or HUD screenshots as hero shots
+measured:
+  members:
+  - r13
+  - r14
+  - client:crt
+  - client:pct
+  - client:acc
+  - client:gp
+  palette:
+  - rgb:
+    - 14
+    - 15
+    - 13
+    share: 0.291
+  - rgb:
+    - 50
+    - 44
+    - 39
+    share: 0.196
+  - rgb:
+    - 95
+    - 73
+    - 57
+    share: 0.139
+  - rgb:
+    - 185
+    - 176
+    - 157
+    share: 0.131
+  - rgb:
+    - 122
+    - 117
+    - 111
+    share: 0.091
+  - rgb:
+    - 233
+    - 236
+    - 229
+    share: 0.083
+  - rgb:
+    - 181
+    - 115
+    - 65
+    share: 0.07
+  text_palette:
+  - rgb:
+    - 64
+    - 62
+    - 79
+    share: 0.706
+  - rgb:
+    - 135
+    - 126
+    - 104
+    share: 0.118
+  - rgb:
+    - 97
+    - 133
+    - 169
+    share: 0.059
+  - rgb:
+    - 44
+    - 66
+    - 43
+    share: 0.059
+  - rgb:
+    - 177
+    - 147
+    - 102
+    share: 0.059
+  cuts_per_s:
+    min: 0.46
+    median: 1.12
+    max: 1.78
+  lufs:
+    min: -14.12
+    max: -14.09

@@ -1,0 +1,262 @@
+{
+ "lane": "prestige_scifi",
+ "overrides": [
+  {
+   "rule": "ink",
+   "text": "SANDWORM",
+   "why": "TEST: one hot accent on the worm word, as a deliberate break"
+  },
+  {
+   "rule": "font",
+   "text": "SANDWORM",
+   "why": "TEST: same deliberate break"
+  }
+ ],
+ "captions": [
+  {
+   "t0": 0.03,
+   "t1": 1.11,
+   "text": "WHAT IF",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 0.03,
+   "t1": 1.11,
+   "text": "PAUL",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 1.11,
+   "t1": 2.13,
+   "text": "WAS NEVER",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 1.11,
+   "t1": 2.13,
+   "text": "BORN?",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 2.21,
+   "t1": 3.23,
+   "text": "HIS MOTHER",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 2.21,
+   "t1": 3.23,
+   "text": "OBEYED.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 3.3,
+   "t1": 4.33,
+   "text": "SHE HAD",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 3.3,
+   "t1": 4.33,
+   "text": "A DAUGHTER.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 4.39,
+   "t1": 5.7,
+   "text": "DUKE LETO",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 4.39,
+   "t1": 5.7,
+   "text": "LIVES.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 5.72,
+   "t1": 6.98,
+   "text": "NO",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 5.72,
+   "t1": 6.98,
+   "text": "MESSIAH.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 7.05,
+   "t1": 8.97,
+   "text": "YOU SURVIVE",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 7.05,
+   "t1": 8.97,
+   "text": "IT",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 7.05,
+   "t1": 8.97,
+   "text": "ALONE.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 9.62,
+   "t1": 10.47,
+   "text": "FULLY",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 9.62,
+   "t1": 10.47,
+   "text": "OFFLINE.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 12.45,
+   "t1": 14.3,
+   "text": "AND THE",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 12.45,
+   "t1": 14.3,
+   "text": "SANDWORM",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  },
+  {
+   "t0": 14.3,
+   "t1": 17.27,
+   "text": "ALWAYS",
+   "font": "Archivo 900/64",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 14.3,
+   "t1": 17.27,
+   "text": "COMES.",
+   "font": "Poppins Medium",
+   "ink": [
+    236,
+    84,
+    128
+   ]
+  }
+ ],
+ "source_text": [
+  {
+   "t0": 9.6,
+   "t1": 10.5,
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists"
+  }
+ ],
+ "techniques": [
+  "word-onset-captions",
+  "zoom-through",
+  "silence-punctuation",
+  "heavy-ease-moves"
+ ],
+ "note": "TEST manifest: same render, with two declared choices, to show overrides pass while accidents still fail"
+}

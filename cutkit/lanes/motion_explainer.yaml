@@ -1,0 +1,107 @@
+lane: motion_explainer
+authored:
+  feel: designed object; UI language; mixed media
+  type:
+    card: clean geometric sans, pills, highlight boxes
+    fonts:
+    - geometric sans (r10, r11)
+    - defocus + chromatic type (r04)
+    ink:
+    - - 240
+      - 240
+      - 246
+    - - 22
+      - 22
+      - 32
+    - - 233
+      - 120
+      - 104
+    - - 90
+      - 140
+      - 255
+    source: r10, r11, r04
+  contrast: flat UI fields behind type are allowed here
+  grade: invert / thermal single frames, schematics (r08)
+  motion: 3D cards (r11), hyper-zooms (r08)
+  voice: VO-led
+  techniques:
+  - video-in-text
+  - mixed-media-inserts
+  - invert-flash
+  avoid:
+  - cinema grain on UI
+measured:
+  members:
+  - r04
+  - r08
+  - r10
+  - r11
+  palette:
+  - rgb:
+    - 15
+    - 17
+    - 20
+    share: 0.579
+  - rgb:
+    - 59
+    - 46
+    - 49
+    share: 0.108
+  - rgb:
+    - 231
+    - 229
+    - 221
+    share: 0.101
+  - rgb:
+    - 171
+    - 158
+    - 175
+    share: 0.068
+  - rgb:
+    - 107
+    - 91
+    - 86
+    share: 0.067
+  - rgb:
+    - 49
+    - 34
+    - 137
+    share: 0.05
+  - rgb:
+    - 222
+    - 114
+    - 42
+    share: 0.027
+  text_palette:
+  - rgb:
+    - 27
+    - 26
+    - 35
+    share: 0.417
+  - rgb:
+    - 135
+    - 126
+    - 134
+    share: 0.25
+  - rgb:
+    - 103
+    - 92
+    - 100
+    share: 0.125
+  - rgb:
+    - 188
+    - 157
+    - 142
+    share: 0.104
+  - rgb:
+    - 213
+    - 208
+    - 209
+    share: 0.104
+  cuts_per_s:
+    min: 0.01
+    median: 0.635
+    max: 1.38
+  lufs:
+    min: -14.84
+    max: -14.15

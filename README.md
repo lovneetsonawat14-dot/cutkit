@@ -26,7 +26,12 @@ Speech-to-text: `bash cutkit/asr/get_asr.sh` (from inside cutkit/asr) then `pyth
 4. **Measure.** 48 h after posting, add the retention curve (read off YouTube Studio) + stayed-to-watch. Run `tools/evidence.py`.
    A technique becomes PROVEN with >= 5 posts of evidence. Weak ones get a `fails:` note, not deletion.
 
-## How an edit gets made (no form rules, defaults you break on purpose)
+## How an edit gets made
+
+Step 0 - pick the lane (cutkit/lanes/), write `LANE`, any `OVERRIDES` with a one-line why, and have the job write
+manifest.json (captions with font + ink, source_text, techniques). Ship only when `python -m cutkit.gate final.mp4 --manifest
+manifest.json` passes: technical checks + intent (bleed, contrast, foreign text).
+ (no form rules, defaults you break on purpose)
 - **Story first.** One line: what question opens in the first 1.2 s, what keeps it open, what resolves it.
 - **Beat ledger** while planning (private): per shot, which question it opens/closes, energy 1-5, link to previous
   (because / but / therefore / parallel / callback). Check: every shot has a job; a quiet beat sits before the payoff; nothing unintended stays open.

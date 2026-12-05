@@ -1,0 +1,917 @@
+{
+ "lane": "prestige_scifi",
+ "items": [
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 0.0,
+   "text": "WHAT",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 1.41,
+   "why": null,
+   "t0": 0.0,
+   "t1": 0.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 0.03,
+   "text": "WHAT IF",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 0.03,
+   "t1": 0.03,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 0.03,
+   "text": "PAUL",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 0.03,
+   "t1": 0.03,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 0.33,
+   "text": "WHAT IF",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 1.46,
+   "why": null,
+   "t0": 0.33,
+   "t1": 0.67,
+   "n": 2
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 0.67,
+   "text": "PAUL",
+   "ink": [
+    233,
+    83,
+    124
+   ],
+   "delta_e": 59.4,
+   "why": null,
+   "t0": 0.67,
+   "t1": 0.67,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 0.67,
+   "text": "PAUL",
+   "ink": [
+    233,
+    83,
+    124
+   ],
+   "ratio": 1.43,
+   "why": null,
+   "t0": 0.67,
+   "t1": 0.67,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 1.0,
+   "text": "WAS",
+   "ink": [
+    247,
+    248,
+    247
+   ],
+   "ratio": 1.94,
+   "why": null,
+   "t0": 1.0,
+   "t1": 1.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 1.11,
+   "text": "WAS NEVER",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 1.11,
+   "t1": 1.11,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 1.11,
+   "text": "BORN?",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 1.11,
+   "t1": 1.11,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 1.33,
+   "text": "WAS NEVER",
+   "ink": [
+    247,
+    248,
+    247
+   ],
+   "ratio": 2.27,
+   "why": null,
+   "t0": 1.33,
+   "t1": 1.67,
+   "n": 2
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 1.67,
+   "text": "BORN?",
+   "ink": [
+    95,
+    60,
+    37
+   ],
+   "delta_e": 20.4,
+   "why": null,
+   "t0": 1.67,
+   "t1": 1.67,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 1.67,
+   "text": "BORN?",
+   "ink": [
+    95,
+    60,
+    37
+   ],
+   "ratio": 1.7,
+   "why": null,
+   "t0": 1.67,
+   "t1": 1.67,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 2.21,
+   "text": "HIS MOTHER",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 2.21,
+   "t1": 2.21,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 2.21,
+   "text": "OBEYED.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 2.21,
+   "t1": 2.21,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 3.0,
+   "text": "OBEYED",
+   "ink": [
+    233,
+    82,
+    125
+   ],
+   "delta_e": 59.8,
+   "why": null,
+   "t0": 3.0,
+   "t1": 3.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 3.3,
+   "text": "SHE HAD",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 3.3,
+   "t1": 3.3,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 3.3,
+   "text": "A DAUGHTER.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 3.3,
+   "t1": 3.3,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 3.33,
+   "text": "SHE",
+   "ink": [
+    73,
+    115,
+    160
+   ],
+   "ratio": 1.54,
+   "why": null,
+   "t0": 3.33,
+   "t1": 3.33,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 4.0,
+   "text": "ADAUGHTER",
+   "ink": [
+    223,
+    85,
+    129
+   ],
+   "delta_e": 57.7,
+   "why": null,
+   "t0": 4.0,
+   "t1": 4.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 4.39,
+   "text": "DUKE LETO",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 4.39,
+   "t1": 4.39,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 4.39,
+   "text": "LIVES.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 4.39,
+   "t1": 4.39,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 5.33,
+   "text": "LVES",
+   "ink": [
+    232,
+    83,
+    125
+   ],
+   "delta_e": 59.8,
+   "why": null,
+   "t0": 5.33,
+   "t1": 5.33,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 5.33,
+   "text": "LVES",
+   "ink": [
+    232,
+    83,
+    125
+   ],
+   "ratio": 2.22,
+   "why": null,
+   "t0": 5.33,
+   "t1": 5.33,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 5.72,
+   "text": "NO",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 5.72,
+   "t1": 5.72,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 5.72,
+   "text": "MESSIAH.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 5.72,
+   "t1": 5.72,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 6.0,
+   "text": "MES",
+   "ink": [
+    233,
+    82,
+    125
+   ],
+   "delta_e": 59.8,
+   "why": null,
+   "t0": 6.0,
+   "t1": 6.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 6.33,
+   "text": "MESSIAH",
+   "ink": [
+    234,
+    82,
+    125
+   ],
+   "delta_e": 60.7,
+   "why": null,
+   "t0": 6.33,
+   "t1": 6.67,
+   "n": 2
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 7.05,
+   "text": "YOU SURVIVE",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 7.05,
+   "t1": 7.05,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 7.05,
+   "text": "IT",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 7.05,
+   "t1": 7.05,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 7.05,
+   "text": "ALONE.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 7.05,
+   "t1": 7.05,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 8.67,
+   "text": "ITALONE",
+   "ink": [
+    232,
+    85,
+    129
+   ],
+   "delta_e": 59.5,
+   "why": null,
+   "t0": 8.67,
+   "t1": 8.67,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 9.62,
+   "text": "FULLY",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 9.62,
+   "t1": 9.62,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 9.62,
+   "text": "OFFLINE.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 9.62,
+   "t1": 9.62,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 12.33,
+   "text": "AND",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 1.27,
+   "why": null,
+   "t0": 12.33,
+   "t1": 12.33,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 12.45,
+   "text": "AND THE",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 12.45,
+   "t1": 12.45,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 12.67,
+   "text": "AND THE",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 1.31,
+   "why": null,
+   "t0": 12.67,
+   "t1": 13.67,
+   "n": 4
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 12.67,
+   "text": "SAN",
+   "ink": [
+    233,
+    83,
+    125
+   ],
+   "delta_e": 59.7,
+   "why": null,
+   "t0": 12.67,
+   "t1": 12.67,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 12.67,
+   "text": "SAN",
+   "ink": [
+    233,
+    83,
+    125
+   ],
+   "ratio": 1.71,
+   "why": null,
+   "t0": 12.67,
+   "t1": 12.67,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 13.0,
+   "text": "SANDWORM",
+   "ink": [
+    233,
+    83,
+    126
+   ],
+   "ratio": 1.55,
+   "why": null,
+   "t0": 13.0,
+   "t1": 13.67,
+   "n": 3
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 14.3,
+   "text": "ALWAYS",
+   "font": "Archivo 900/64",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 14.3,
+   "t1": 14.3,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 14.3,
+   "text": "COMES.",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": null,
+   "t0": 14.3,
+   "t1": 14.3,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 14.33,
+   "text": "ALWAYS",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 1.77,
+   "why": null,
+   "t0": 14.33,
+   "t1": 15.67,
+   "n": 5
+  },
+  {
+   "check": "bleed",
+   "status": "FAIL",
+   "t": 15.33,
+   "text": "COMES",
+   "ink": [
+    232,
+    82,
+    123
+   ],
+   "delta_e": 59.4,
+   "why": null,
+   "t0": 15.33,
+   "t1": 15.67,
+   "n": 2
+  },
+  {
+   "check": "contrast",
+   "status": "FAIL",
+   "t": 15.33,
+   "text": "COMES",
+   "ink": [
+    232,
+    82,
+    123
+   ],
+   "ratio": 1.32,
+   "why": null,
+   "t0": 15.33,
+   "t1": 15.67,
+   "n": 2
+  },
+  {
+   "check": "technique",
+   "status": "WARN",
+   "t": 0,
+   "text": "word-onset-captions",
+   "why": "outside lane - add an override with a why",
+   "t0": 0,
+   "t1": 0,
+   "n": 1
+  },
+  {
+   "check": "technique",
+   "status": "WARN",
+   "t": 0,
+   "text": "zoom-through",
+   "why": "outside lane - add an override with a why",
+   "t0": 0,
+   "t1": 0,
+   "n": 1
+  },
+  {
+   "check": "foreign",
+   "status": "WARN",
+   "t": 2.0,
+   "text": "VAKE",
+   "box": [
+    44,
+    495,
+    539,
+    664
+   ],
+   "why": null,
+   "t0": 2.0,
+   "t1": 2.0,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "WARN",
+   "t": 3.67,
+   "text": "SHE HAD",
+   "ink": [
+    247,
+    248,
+    246
+   ],
+   "ratio": 3.42,
+   "worst": 1.13,
+   "t0": 3.67,
+   "t1": 4.0,
+   "n": 2
+  },
+  {
+   "check": "contrast",
+   "status": "WARN",
+   "t": 4.0,
+   "text": "ADAUGHTER",
+   "ink": [
+    223,
+    85,
+    129
+   ],
+   "ratio": 6.73,
+   "worst": 1.66,
+   "t0": 4.0,
+   "t1": 4.0,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "WARN",
+   "t": 6.0,
+   "text": "MES",
+   "ink": [
+    233,
+    82,
+    125
+   ],
+   "ratio": 3.02,
+   "worst": 1.16,
+   "t0": 6.0,
+   "t1": 6.0,
+   "n": 1
+  },
+  {
+   "check": "contrast",
+   "status": "WARN",
+   "t": 6.33,
+   "text": "MESSIAH",
+   "ink": [
+    234,
+    82,
+    125
+   ],
+   "ratio": 4.37,
+   "worst": 1.7,
+   "t0": 6.33,
+   "t1": 6.33,
+   "n": 1
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 9.67,
+   "text": "SINGLEPLAYER",
+   "box": [
+    247,
+    564,
+    375,
+    581
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 9.67,
+   "t1": 10.0,
+   "n": 2
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 9.67,
+   "text": "Experien",
+   "box": [
+    463,
+    646,
+    539,
+    666
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 9.67,
+   "t1": 9.67,
+   "n": 1
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 9.67,
+   "text": "Singleplayercharacters",
+   "box": [
+    346,
+    668,
+    536,
+    690
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 9.67,
+   "t1": 10.0,
+   "n": 2
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 9.67,
+   "text": "CREDITS",
+   "box": [
+    35,
+    886,
+    114,
+    904
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 9.67,
+   "t1": 10.0,
+   "n": 2
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 9.67,
+   "text": "PATCHNOTES",
+   "box": [
+    247,
+    886,
+    371,
+    903
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 9.67,
+   "t1": 10.0,
+   "n": 2
+  },
+  {
+   "check": "foreign",
+   "status": "OVERRIDDEN",
+   "t": 10.0,
+   "text": "Experier",
+   "box": [
+    469,
+    652,
+    539,
+    672
+   ],
+   "why": "the SINGLEPLAYER menu is the on-screen proof that solo mode exists",
+   "t0": 10.0,
+   "t1": 10.0,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "OVERRIDDEN",
+   "t": 12.45,
+   "text": "SANDWORM",
+   "font": "Poppins Medium",
+   "lane_fonts": [
+    "Montserrat 500 caps, tracking 0.45 em (set-up line)",
+    "Montserrat 800, tight tracking (payoff line)"
+   ],
+   "why": "TEST: same deliberate break",
+   "t0": 12.45,
+   "t1": 12.45,
+   "n": 1
+  },
+  {
+   "check": "bleed",
+   "status": "OVERRIDDEN",
+   "t": 13.0,
+   "text": "SANDWORM",
+   "ink": [
+    233,
+    83,
+    126
+   ],
+   "delta_e": 59.7,
+   "why": "TEST: one hot accent on the worm word, as a deliberate break",
+   "t0": 13.0,
+   "t1": 13.33,
+   "n": 2
+  }
+ ],
+ "verdict": "FAIL"
+}

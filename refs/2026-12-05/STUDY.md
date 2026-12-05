@@ -78,3 +78,6 @@ What this cannot show: whether the transition helps retention. That needs posts 
   song vocals and dialogue in the same stem.
 - Native-fps typography tracking beyond r09's 5.6 s window; caption font identification.
 - Recreation tests for the caption, dropout and bass-on-cut techniques (audio-waveform comparison).
+
+## Lanes
+The 14 refs are four lanes, not one bucket - see LANES.md and cutkit/lanes/. Measurements above are per clip; defaults for a job come from its lane.

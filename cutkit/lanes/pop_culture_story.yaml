@@ -1,0 +1,110 @@
+lane: pop_culture_story
+authored:
+  feel: meme / story recap; loud; playful structure
+  type:
+    card: glow lines / header bar / pills
+    fonts:
+    - wide extended caps with glow (r06)
+    - serif title (r07)
+    ink:
+    - - 255
+      - 255
+      - 255
+    - - 184
+      - 241
+      - 114
+    - - 255
+      - 220
+      - 60
+    - - 255
+      - 70
+      - 70
+    source: r06, r07 glow captions
+  contrast: glow + header bar
+  grade: grey snaps on bar lines (r01), halftone + scanlines (r06)
+  motion: fake-out rewind into a feed card (r03), split screens (r07)
+  voice: dialogue + action lines (*SHE GRABS...*)
+  techniques:
+  - hook-header
+  - neon-glow-caption
+  - fake-out-meta-ui
+  - grey-snap-bars
+  - halftone-scanlines
+  - scramble-reveal
+  avoid:
+  - prestige restraint where the joke needs speed
+measured:
+  members:
+  - r01
+  - r03
+  - r06
+  - r07
+  palette:
+  - rgb:
+    - 7
+    - 9
+    - 11
+    share: 0.343
+  - rgb:
+    - 41
+    - 34
+    - 36
+    share: 0.206
+  - rgb:
+    - 80
+    - 58
+    - 50
+    share: 0.149
+  - rgb:
+    - 223
+    - 229
+    - 199
+    share: 0.084
+  - rgb:
+    - 182
+    - 159
+    - 128
+    share: 0.076
+  - rgb:
+    - 106
+    - 106
+    - 101
+    share: 0.076
+  - rgb:
+    - 156
+    - 74
+    - 48
+    share: 0.066
+  text_palette:
+  - rgb:
+    - 216
+    - 236
+    - 233
+    share: 0.356
+  - rgb:
+    - 208
+    - 186
+    - 164
+    share: 0.267
+  - rgb:
+    - 184
+    - 241
+    - 114
+    share: 0.156
+  - rgb:
+    - 18
+    - 24
+    - 21
+    share: 0.133
+  - rgb:
+    - 77
+    - 54
+    - 35
+    share: 0.089
+  cuts_per_s:
+    min: 0.43
+    median: 0.625
+    max: 1.11
+  lufs:
+    min: -14.45
+    max: -7.33

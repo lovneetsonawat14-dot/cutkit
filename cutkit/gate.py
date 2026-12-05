@@ -160,7 +160,7 @@ def _covered(run, allow, tol=0.12):
     return any(a - tol <= run[0] and run[1] <= b + tol for a, b in allow)
 
 
-def gate(v, out_dir=None, allow_black=(), allow_freeze=(), allow_silence=(), ocr=True, ignore=()):
+def gate(v, out_dir=None, allow_black=(), allow_freeze=(), allow_silence=(), ocr=True, ignore=(), manifest=None):
     out_dir = out_dir or os.path.splitext(v)[0] + '_gate'; os.makedirs(out_dir, exist_ok=True)
     R = dict(file=os.path.abspath(v), checks={})
     def put(name, status, **info): R['checks'][name] = dict(status=status, **info)
@@ -198,6 +198,12 @@ def gate(v, out_dir=None, allow_black=(), allow_freeze=(), allow_silence=(), ocr
         put('safe_zone', 'SKIP' if hits is None else ('WARN' if hits else 'PASS'), hits=hits or [])
 
     contact(v, os.path.join(out_dir, 'contact.jpg')); cut_strip(v, C, os.path.join(out_dir, 'cuts.jpg'))
+    if manifest:
+        from . import intent
+        I = intent.run(v, manifest, cuts=C); R['intent'] = I
+        put('intent', I['verdict'].replace('PASS_WITH_WARNINGS', 'WARN'), lane=I['lane'],
+            fails=[i for i in I['items'] if i['status'] == 'FAIL'], overridden=[i for i in I['items'] if i['status'] == 'OVERRIDDEN'],
+            warns=[i for i in I['items'] if i['status'] == 'WARN'])
     st = [c['status'] for c in R['checks'].values()]
     R['verdict'] = 'FAIL' if 'FAIL' in st else ('PASS_WITH_WARNINGS' if 'WARN' in st else 'PASS')
     json.dump(R, open(os.path.join(out_dir, 'gate.json'), 'w'), indent=1)
@@ -212,10 +218,18 @@ if __name__ == '__main__':
     ap.add_argument('--allow-black', default=''); ap.add_argument('--allow-freeze', default=''); ap.add_argument('--allow-silence', default='')
     ap.add_argument('--no-ocr', action='store_true')
     ap.add_argument('--ignore', default='', help='t0-t1@x0,y0,x1,y1;...  regions that are ours (captions)')
+    ap.add_argument('--manifest', default=None, help='job manifest (lane, overrides, captions) -> intent & contrast gate')
     a = ap.parse_args()
     ig = [(*map(float, r.split('@')[0].split('-')), tuple(map(float, r.split('@')[1].split(',')))) for r in a.ignore.split(';') if r]
-    R = gate(a.video, a.out, _ranges(a.allow_black), _ranges(a.allow_freeze), _ranges(a.allow_silence), not a.no_ocr, ig)
+    R = gate(a.video, a.out, _ranges(a.allow_black), _ranges(a.allow_freeze), _ranges(a.allow_silence), not a.no_ocr, ig, a.manifest)
     for k, c in R['checks'].items():
+        if k == 'intent':
+            print(f"{c['status']:5s} intent     lane={c['lane']}")
+            for grp in ('fails', 'overridden', 'warns'):
+                for i in c[grp]:
+                    info = {x: y for x, y in i.items() if x not in ('check', 'status', 't', 't0', 't1', 'n', 'why', 'box') and y is not None}
+                    print(f"        {i['status']:10s} {i['check']:9s} {i['t0']:5.1f}-{i['t1']:5.1f}s  {json.dumps(info)[:120]}" + (f"  why: {i['why']}" if i.get('why') else ''))
+            continue
         extra = {x: y for x, y in c.items() if x not in ('status', 'probe') and y not in ([], None)}
         print(f"{c['status']:5s} {k:10s} {json.dumps(extra)[:160]}")
     print('VERDICT', R['verdict'])
