@@ -4,7 +4,7 @@ Generated from `techniques.yaml` by `tools/library.py`. Do not edit by hand.
 
 Status: SPEC (known, not coded) -> BUILT (coded, used in a delivered edit) -> TESTED (matched a pro reference) -> PROVEN (evidence from >= 5 posts).
 
-Totals: BUILT 37, SPEC 12, TESTED 6 (of 55)
+Totals: BUILT 37, SPEC 13, TESTED 6 (of 56)
 
 ## Stop the thumb (first 1.2 s)
 
@@ -42,6 +42,7 @@ Totals: BUILT 37, SPEC 12, TESTED 6 (of 55)
 | `continuous-score` | One continuous score with automation, jump to the next hit | sound | BUILT | Mixer.music(path, src_a, t0, t1) segments that resume on the strongest hit; muffle/duck instead of new beds | when the track has no usable hits - pick another track |  |
 | `reverse-suck` | Reverse-cymbal suck into a cut | sound | BUILT | sfx('revcym', t_cut - len, a=..., b=end, fo=.01) - ends exactly on the cut | more than 3 per edit |  |
 | `muffle-slowmo` | Muffle the score in slow motion / underground | sound | BUILT | Mixer.muffle(env, 520) + gain env; heartbeat on top | dialogue-led moments |  |
+| `narration-led-facts` | Story/fact edits ride a voiceover; on-screen text only echoes the key word | structure | SPEC | a narration track carries every fact; the screen shows the footage plus at most the one word the VO is stressing (kinetic hero), so the eye stays on the picture. Give each fact ~2.5-3.5 s (one VO sentence + one shot that proves it), not one fact per 1.1 s drum hit | text-only fact chains: the viewer has to choose between reading and watching and misses one; Dune Cut #2 at ~1.1 s per fact was too fast to register (by fact 1 the edit was on fact 3) |  |
 | `word-onset-captions` | Captions that land on the syllable (word-by-word, size = emphasis, rides the subject) | text | TESTED | align.align_v2 (Parakeet-TDT words + two-band vocal-stem onsets [voiced 80-3500 Hz, fricative 3.5-8 kHz] + monotonic DP) -> kinetic.Kinetic. Rules measured on r09: a lone I joins the next word and lands on THAT word; break on a 0.35 s gap / sentence end / 5 words; hold 0.5 s. Line 1 = first <=2 units, Archivo 900/64 white; words between line 1 and the hero stack small (half size) 0.096 s left of line 1; hero = last content word, Poppins Medium in an accent colour, letter-spaced so its right edge lands just past line 1 (one justified shape); pop 1.05->1.00 over 0.2 s; block tracked to the subject (Lucas-Kanade on a subject ROI, reset at cuts). | dialogue stems: timing only matches raw ASR there (held-out r12 61 % within +-60 ms); busy frames where text covers faces; >5-word lines |  |
 | `type-on-reveal` | Syllable reveal for the hero word (YIEL -> YIELDED) | text | TESTED | kinetic.Kinetic draws the hero as the prefix up to the latest syllable that has started (align.syllables + the strongest onsets inside the word); a 1-syllable hero just pops | more than one per line |  |
 | `cut-on-motion` | Cut while the move is still accelerating (momentum across the cut) | editorial | SPEC | end the outgoing shot inside a camera/element move at >=70% of its peak speed; start the incoming one already moving | dialogue beats; reads as nervous if every cut does it |  |

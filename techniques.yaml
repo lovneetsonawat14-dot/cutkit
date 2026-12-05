@@ -418,6 +418,18 @@
   how: qc.energy, qc.loudness, qc.dead_air - vacuum and black must dip, hits must stand out, no accidental silence
   fails: n/a
   source: Dune v2 QC
+- id: narration-led-facts
+  name: Story/fact edits ride a voiceover; on-screen text only echoes the key word
+  job: hold
+  kind: structure
+  status: SPEC
+  how: 'a narration track carries every fact; the screen shows the footage plus at most the one word the VO is stressing
+    (kinetic hero), so the eye stays on the picture. Give each fact ~2.5-3.5 s (one VO sentence + one shot that proves it),
+    not one fact per 1.1 s drum hit'
+  fails: 'text-only fact chains: the viewer has to choose between reading and watching and misses one; Dune Cut #2 at ~1.1 s
+    per fact was too fast to register (by fact 1 the edit was on fact 3)'
+  source: 'Daemon, watching Dune Cut #2 (2026-12-05). r09 works text-heavy because the words ARE the song the viewer is
+    already hearing; text is only safe when it duplicates audio'
 - id: word-onset-captions
   name: Captions that land on the syllable (word-by-word, size = emphasis, rides the subject)
   job: hold
