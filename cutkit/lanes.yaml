@@ -1,0 +1,36 @@
+# Style lanes. Every job declares LANE and lists any BORROW (technique, from lane, why) - breaking a lane is allowed,
+# defaulting into another lane is not. Signatures measured in refs/2026-12-05 (corpus.json, CAPTIONS.md, frame review).
+prestige-scifi:
+  members: [r13 framegasm Dune, r14 Dune Pt3 countdown, client trailers (Dune Awakening CRT/PCT/accolades)]
+  feel: cinema first; the footage is the star; type is rare and quiet, like a trailer card
+  type: 'captions.TitleCard - Montserrat 500 caps tracked 0.45 em for the set-up line, 800 with tight tracking for the payoff line
+    (client "FINALLY ON CONSOLE" / "OUT NOW"); muted gold (214,200,150) + warm glow; blur-in, tracking keeps opening; contrast
+    bed to >= 4.5:1 on bright sand'
+  colour: 'orange/teal grade; red duotone silhouette inserts (r14); no neon, no pink'
+  motion: 'slow pushes, zoom-through on worm beats, silence before the hit; r14 counts fast (1.78 cuts/s), r13 breathes (0.46/s)'
+  voice: narration or the game's own VO carries the facts (narration-led-facts)
+  avoid: [pop-in kinetic stacks, letter-spaced pink heroes, UI screenshots as hero shots]
+hype-character:
+  members: [r02 Peter Parker, r05 Rocket, r09 Black Panther, r12 Avengers]
+  feel: fan edit - the type is the character's voice, synced to lyrics or dialogue
+  type: 'kinetic.Kinetic two-tier stacks, justified hero, syllable reveal, character colour (r12 Loki green, r05 red grunge),
+    text behind the subject, wordmarks'
+  colour: per character; colour isolation (r05), B&W freeze + colour pop (r12)
+  motion: 0.86-0.97 cuts/s, beat cards (r12), zoom-through, shakes
+  voice: the song or the dialogue the viewer already hears; text duplicates it
+pop-culture-narrative:
+  members: [r01 GTA OGs, r03 Men edit, r06 Riverdale, r07 IShowSpeed]
+  feel: meme / story recap; loud (r03, r07 at -7 LUFS), playful structure
+  type: 'neon glow per line (r06, r07), hook header bar (r06), asterisk action lines (r06), pills/labels with flags (r07),
+    typewriter watermark (r03)'
+  colour: grey snaps on bar lines (r01), halftone + scanlines (r06)
+  motion: fake-outs with rewind into a feed card (r03), split screens (r07)
+  voice: dialogue + text that describes the action
+motion-explainer:
+  members: [r04 Lovable, r10 agent explainer, r11 Spark, r08 abstract experimental]
+  feel: designed object; UI language; mixed media
+  type: 'clean geometric sans, highlight boxes and pills (r10, r11), video-in-text (r11), words around objects (r04),
+    defocus + chromatic type (r04)'
+  colour: invert / thermal single frames and schematics (r08); paper cut-outs, OS pop-ups (r04)
+  motion: 3D cards (r11), hyper-zooms (r08); r10 is one take with overlays (0.01 cuts/s)
+  voice: VO-led

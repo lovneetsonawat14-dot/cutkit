@@ -76,3 +76,65 @@ def overlay_png_frames(img, k, frame_dir):
     a = c[..., 3:4].astype(np.float32) / 255.0
     if a.max() < 0.004: return img
     return np.clip(img.astype(np.float32) * (1 - a) + c[..., :3].astype(np.float32) * a, 0, 255).astype(np.uint8)
+
+
+class TitleCard:
+    """Client-trailer titling (Dune: Awakening CRT/PCT end cards, measured 2026-12-05): very wide-tracked geometric caps
+    (tracking ~0.45 em, cap 0.034 of the short side on the 16:9 master), muted gold (190,182,139) with a warm glow;
+    the payoff line in a heavy weight with tight tracking ("OUT NOW"). Lines blur in and the tracking keeps opening
+    slowly - the camera-less "breathing" of the trailer cards. Use for the prestige / sci-fi lane.
+
+    lines: [(text, weight 100-900, cap as fraction of the short side, tracking em)]"""
+    def __init__(self, W=1080, H=1920, font=os.path.join(HERE, 'assets', 'fonts', 'Montserrat-VF.ttf'),
+                 color=(214, 200, 150), glow=(255, 190, 110), glow_amt=0.55, y=0.42, gap=0.6, open_track=0.10, blur_in=0.45):
+        self.W, self.H, self.s = W, H, min(W, H); self.font = font; self.color, self.glow, self.glow_amt = color, glow, glow_amt
+        self.y, self.gap, self.open_track, self.blur_in = y, gap, open_track, blur_in; self._f = {}
+
+    def fnt(self, weight, cap_px):
+        key = (weight, int(cap_px))
+        if key not in self._f:
+            f = ImageFont.truetype(self.font, 100); f.set_variation_by_axes([weight]); b = f.getbbox('H')
+            g = ImageFont.truetype(self.font, max(6, int(100 * cap_px / (b[3] - b[1])))); g.set_variation_by_axes([weight]); self._f[key] = g
+        return self._f[key]
+
+    def layer(self, lines, u, max_w=0.86):
+        W, H, s = self.W, self.H, self.s
+        L = Image.new('L', (W, H), 0); d = ImageDraw.Draw(L); y = self.y * H
+        for text, wt, cap, tr in lines:
+            f = self.fnt(wt, cap * s); trk = (tr + self.open_track * u) * f.size
+            wd = sum(f.getlength(c) + trk for c in text) - trk
+            if wd > max_w * W:                                  # shrink to fit the frame, keep the tracking ratio
+                k = max_w * W / wd; f = self.fnt(wt, cap * s * k); trk *= k; wd *= k
+            x = (W - wd) / 2; asc = f.getbbox('H')[1]
+            for c in text: d.text((x, y - asc), c, font=f, fill=255); x += f.getlength(c) + trk
+            y += cap * s * (1 + self.gap)
+        return np.asarray(L, np.float32) / 255
+
+    def apply(self, img, t, cards):
+        """cards: [(t0, t1, lines)] ; img BGR uint8"""
+        for t0, t1, lines in cards:
+            if not (t0 <= t < t1): continue
+            u = (t - t0) / max(1e-3, t1 - t0)
+            a = self.layer(lines, u)
+            al = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.25)
+            bl = (1 - ease(min(1.0, (t - t0) / self.blur_in))) * 0.012 * self.s
+            if bl > 0.3: a = cv2.GaussianBlur(a, (0, 0), bl)
+            a = a * ease(al)
+            glow = cv2.GaussianBlur(a, (0, 0), 0.02 * self.s)[..., None] * np.array(self.glow[::-1], np.float32) * self.glow_amt
+            col = np.array(self.color[::-1], np.float32)
+            # soft dark bed under the type, as strong as needed for >= 4.5:1 contrast against what is actually behind it
+            # (bright sand kills gold type; the client's cards always sit on dark - we bring the dark with us)
+            d = int(0.05 * self.s) | 1
+            bed = cv2.GaussianBlur(cv2.dilate(a, np.ones((d, d), np.uint8)), (0, 0), 0.035 * self.s); m = a > 0.5
+            lum = lambda c: 0.2126 * c[..., 2] + 0.7152 * c[..., 1] + 0.0722 * c[..., 0]
+            Lt = (lum(np.array(self.color[::-1], np.float32)[None]) / 255)[0]
+            k = 0.35
+            if m.any():
+                Lb = float(np.median(lum(img.astype(np.float32))[m])) / 255
+                for k in np.arange(0.35, 0.96, 0.05):
+                    if (Lt + 0.05) / (Lb * (1 - k) + 0.05) >= 4.5: break
+            out = img.astype(np.float32) * (1 - k * np.clip(bed * 1.3, 0, 1)[..., None])
+            out = out + glow
+            out = out * (1 - a[..., None]) + col * a[..., None]
+            img = np.clip(out, 0, 255).astype(np.uint8)
+        return img
