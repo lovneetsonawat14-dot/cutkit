@@ -22,24 +22,37 @@ def drive_service():
     return build('drive', 'v3', cache_discovery=False)
 
 
-def fetch(svc, fid, dst):
-    from googleapiclient.http import MediaIoBaseDownload
-    req = svc.files().get_media(fileId=fid, supportsAllDrives=True)
-    try:
-        with open(dst, 'wb') as fh:
-            dl = MediaIoBaseDownload(fh, req, chunksize=32 * 1024 * 1024); done = False
-            while not done: _, done = dl.next_chunk()
-    except Exception:
-        if os.path.exists(dst): os.remove(dst)          # never leave half files on the Colab disk
-        raise
-    return dst
+_LOCAL = threading.local()
+def _session():
+    """one requests.Session per thread: the googleapiclient/httplib2 client is NOT thread-safe - sharing it across the
+    download threads corrupted memory and killed the kernel (malloc(): unsorted double linked list corrupted)"""
+    if not hasattr(_LOCAL, 's'):
+        import requests; _LOCAL.s = requests.Session()
+    return _LOCAL.s
+
+
+def fetch(svc, fid, dst, url=None):
+    """svc kept for the call signature; downloads go through plain HTTPS with the Colab sign-in token"""
+    url = url or media_url(fid)
+    for attempt in range(2):
+        try:
+            with _session().get(url, headers={'Authorization': f'Bearer {drive_token(force=attempt > 0)}'}, stream=True, timeout=(20, 120)) as r:
+                if r.status_code == 401 and attempt == 0: continue                 # token expired: refresh once
+                if r.status_code != 200: raise RuntimeError(f'HTTP {r.status_code}: {r.text[:100]}')
+                with open(dst, 'wb') as fh:
+                    for b in r.iter_content(8 * 1024 * 1024): fh.write(b)
+            return dst
+        except Exception:
+            if os.path.exists(dst): os.remove(dst)          # never leave half files on the Colab disk
+            if attempt == 1: raise
+    raise RuntimeError('unauthorised')
 
 
 _TOK = dict(t=None, at=0); _TOK_LOCK = threading.Lock()
-def drive_token():
+def drive_token(force=False):
     """bearer token of the Colab sign-in, refreshed every 30 min (tokens live 60)"""
     with _TOK_LOCK:
-        if _TOK['t'] is None or time.time() - _TOK['at'] > 1800:
+        if force or _TOK['t'] is None or time.time() - _TOK['at'] > 1800:
             import google.auth, google.auth.transport.requests
             cr, _ = google.auth.default(); cr.refresh(google.auth.transport.requests.Request())
             _TOK.update(t=cr.token, at=time.time())
@@ -225,7 +238,7 @@ def q8(v):
 def run(rows, kind, svc, models, vocab, limit=None, workers=None):
     workers = workers or (12 if kind == 'video' else 6)
     os.makedirs(OUT, exist_ok=True)
-    from PIL import Image; Image.MAX_IMAGE_PIXELS = None
+    from PIL import Image; Image.MAX_IMAGE_PIXELS = 120_000_000   # refuse absurd images instead of eating all RAM
     D = 512 if kind in ('sfx', 'music') else 768 if kind != 'archive' else 1
     fam, phr, E = vocab_matrix(models, kind, vocab) if vocab else (None, None, None)
     if vocab and not os.path.exists(f'{OUT}/vocab_{kind}.npy'):
@@ -280,7 +293,8 @@ def run(rows, kind, svc, models, vocab, limit=None, workers=None):
                 elif kind == 'image':
                     from PIL import Image
                     im = Image.open(path); rec['m'] = dict(wh=f'{im.width}x{im.height}', alpha=int(im.mode in ('RGBA', 'LA', 'P')))
-                    batch.append((rec, path, im.convert('RGB')))
+                    im.draft('RGB', (512, 512)); im = im.convert('RGB'); im.thumbnail((512, 512))   # CLIP sees 224 px anyway
+                    batch.append((rec, path, im))
                 elif kind == 'font':
                     im, m = font_specimen(path); rec['m'] = m; batch.append((rec, path, im))
                 elif kind == 'lut':

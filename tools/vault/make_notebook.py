@@ -19,7 +19,7 @@ cells = [
  code("%%writefile tagger.py\n" + open(os.path.join(HERE, 'colab_tagger.py')).read()),
  code("import base64, gzip, csv, io\nCAT = '" + cat + "'\nrows = list(csv.DictReader(io.StringIO(gzip.decompress(base64.b64decode(CAT)).decode()), delimiter='\\t'))\n"
       "for r in rows: r['size'] = int(r['size'])\nfrom collections import Counter; print(len(rows), Counter(r['kind'] for r in rows))"),
- code("import tagger, vocab\nsvc = tagger.drive_service()\nmodels = tagger.Models()\n"
+ code("import faulthandler; faulthandler.enable()   # if the kernel ever dies again, the log names the exact line\nimport tagger, vocab\nsvc = tagger.drive_service()\nmodels = tagger.Models()\n"
       "V = dict(sfx=vocab.AUDIO, music=vocab.AUDIO, video=vocab.VIDEO, image=vocab.IMAGE, font=vocab.FONT, lut=None, archive=None)\nprint('models ready')"),
  code("# self-test: 8 files per kind, printed, nothing written to Drive\nimport json, numpy as np\ntagger.OUT = '/content/selftest'\n"
       "assert models.clap_text(['a car horn']).shape[1] == 512 and models.clip_text(['smoke']).shape[1] == 768, 'model output shape changed - tell Claude'\n"
