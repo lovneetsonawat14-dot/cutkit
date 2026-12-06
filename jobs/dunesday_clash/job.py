@@ -66,7 +66,7 @@ CARDS = [
 ]
 # split cards live in a pane: (t0, t1, pane 'top'|'bot'|'seam', lines)
 SPLIT_CARDS = [
-    (16.56, 20.55, 'top', [SET('UNDER'), PAY('$100 MILLION', 0.075)]),
+    (16.56, 20.55, 'top', [SET('UNDER'), PAY('$100 MILLION', 0.075)]),     # payoff centred in its half (mirrored below)
     (18.08, 18.60, 'seam', [SET('VERSUS')]),
     (18.60, 20.55, 'bot', [PAY('$370 MILLION', 0.075)]),
     (23.76, 25.22, 'seam', [PAY('DECEMBER 18TH', 0.06)]),
@@ -102,17 +102,28 @@ def still(pane, dt, w, h):
     return np.frombuffer(raw, np.uint8).reshape(h, w, 3).copy()
 
 
-def frame_at(t):
-    """picture (no captions) at timeline time t, from stills - used for the contact sheet"""
+def gain(img, p, graded):
+    g = GAIN.get(p[:2], 1.0) if graded else 1.0
+    return img if g >= 0.999 else np.clip(img.astype(np.float32) * g, 0, 255).astype(np.uint8)
+
+
+_STILL = {}
+def frame_at(t, graded=True):
+    """picture (no captions) at timeline time t, from stills - used for the contact sheet and placement"""
     for t0, t1, lay, panes in SHOTS:
         if not (t0 <= t < t1): continue
-        if lay == 'full': return still(panes[0], t - t0, W, H)
+        if lay == 'full':
+            k = (panes[0][:2], round(t - t0, 3))
+            if k not in _STILL: _STILL[k] = still(panes[0], t - t0, W, H)
+            return gain(_STILL[k], panes[0], graded)
         out = np.zeros((H, W, 3), np.uint8)
         for k, half in (('top', 0), ('bot', 1)):
             acc = t0
             for d, p in panes[k]:
                 if t < acc + d or (d, p) == panes[k][-1]:
-                    out[half * 960:(half + 1) * 960] = still(p, t - acc, W, 960); break
+                    kk = (p[:2], round(t - acc, 3))
+                    if kk not in _STILL: _STILL[kk] = still(p, t - acc, W, 960)
+                    out[half * 960:(half + 1) * 960] = gain(_STILL[kk], p, graded); break
                 acc += d
         return out
     raise ValueError(t)
@@ -132,8 +143,11 @@ def block_bottom(lines, y):
     return r[-1] / H if len(r) else y
 
 
-TC = Card(W, H)
-SEAM_Y = {'top': (0.17, 0.33), 'bot': (0.67, 0.83), 'seam': (0.475, 0.5), 'q': (0.60, 0.72)}
+INK = (242, 238, 228)       # one warm white for the whole edit (Daemon 2026-12-06: no colour switching between shots)
+TC = Card(W, H, palette=(INK,))
+GAIN = {}                   # per-pane exposure pull so white type holds >= 3:1 (whole shot, no bed, no edges)
+TARGET_CR, MIN_GAIN = 3.0, 0.70
+SEAM_Y = {'top': 'mid', 'bot': 'mid', 'seam': (0.475, 0.5), 'q': 'centre'}
 _PLACE = {}
 
 
@@ -149,29 +163,75 @@ def cuts():
     return sorted(c)
 
 
+def payoff_centred(lines, yc):
+    """card top y such that the heavy (payoff) line is centred on yc - mirrors the two halves of a split exactly"""
+    c = Card(W, H); c.y = 0.3; m = c.layer(lines, 0.0) > 0.5; rows = np.where(m.any(1))[0]
+    pay = Card(W, H); pay.y = 0.3
+    last = lines[-1]; off = sum(l[2] * min(W, H) * (1 + c.gap) for l in lines[:-1])
+    return yc - (off + last[2] * min(W, H) / 2) / H
+
+
+def block_centred(lines, yc=0.5):
+    c = Card(W, H); c.y = 0.3; r = np.where((c.layer(lines, 0.0) > 0.5).any(1))[0]
+    return 0.3 + (yc - (r[0] + r[-1]) / 2 / H)
+
+
+def yset(pane, lines):
+    v = SEAM_Y[pane]
+    if v == 'mid': return [payoff_centred(lines, 0.25 if pane == 'top' else 0.75)]
+    if v == 'centre': return [block_centred(lines, 0.5)]     # the closing question sits on the seam between Chani and Doom
+    return np.linspace(*v, 5)
+
+
+def lum_white():
+    c = np.array(INK) / 255.0; return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def segs_of(t0, t1):
+    cs = [x for x in cuts() if t0 < x < t1]; return list(zip([t0] + cs, cs + [t1]))
+
+
+def pane_at(t, y):
+    """the source pane under timeline time t at frame height y (split-aware) - the key exposure pulls are stored on"""
+    for a, b, lay, panes in SHOTS:
+        if a <= t < b:
+            if lay == 'full': return panes[0][:2]
+            k = 'top' if y < 0.5 else 'bot'; acc = a
+            for d, p in panes[k]:
+                if t < acc + d or (d, p) == panes[k][-1]: return p[:2]
+                acc += d
+
+
 def placement(t0, t1, lines, ys):
-    """one height per card (the type never jumps); the ink may change only on a picture cut, so each shot under the card
-    gets its own best-contrast colour. Choice = the height whose worst segment is best, over 3 frames per segment."""
+    """one height per card, one ink (white). Height = best worst-case contrast over 3 frames per picture segment; then any
+    pane still under 3:1 gets a whole-shot exposure pull (gain) - a grade, never a bed."""
     key = (t0, t1)
     if key not in _PLACE:
-        cs = [x for x in cuts() if t0 < x < t1]; segs = list(zip([t0] + cs, cs + [t1]))
-        frames = [[frame_at(min(b - 0.04, max(a, x))) for x in (a + 0.06, (a + b) / 2, b - 0.06)] for a, b in segs]
+        segs = segs_of(t0, t1)
+        frames = [[frame_at(min(b - 0.04, max(a, x)), graded=False) for x in (a + 0.06, (a + b) / 2, b - 0.06)] for a, b in segs]
         best = None
         for y in [y for y in ys if block_bottom(lines, y) <= SAFE_BOTTOM]:
-            inks, worst_all = [], 9.0
-            for fr in frames:
-                opts = [(min(Card(W, H, palette=(c,)).place(f, lines, ys=[y])[3] for f in fr), c) for c in TC.palette]
-                w, c = max(opts); inks.append(c); worst_all = min(worst_all, w)
-            if best is None or worst_all > best[0]: best = (worst_all, float(y), list(zip(segs, inks)))
-        _PLACE[key] = best
+            w = min(TC.place(f, lines, ys=[y])[3] for fr in frames for f in fr)
+            if best is None or w > best[0]: best = (w, float(y))
+        worst, y = best; Lt = lum_white()
+        m = Card(W, H); m.y = y; mask = m.layer(lines, 0.0) > 0.5
+        for (a, b), fr in zip(segs, frames):
+            for half, rows in (('top', slice(0, 960)), ('bot', slice(960, H))):      # a card on the seam pulls each pane separately
+                hm = np.zeros_like(mask); hm[rows] = mask[rows]
+                if not hm.any(): continue
+                Lb = max(np.percentile((0.2126 * f[..., 2] + 0.7152 * f[..., 1] + 0.0722 * f[..., 0])[hm], 90) / 255 for f in fr)
+                need = ((Lt + 0.05) / TARGET_CR - 0.05) / max(Lb, 1e-3)      # gain on the ground so white reaches 3:1
+                if need < 1.0:
+                    k = pane_at((a + b) / 2, 0.25 if half == 'top' else 0.75)
+                    GAIN[k] = min(GAIN.get(k, 1.0), max(MIN_GAIN, need))
+        _PLACE[key] = (worst, y, [(sg, INK) for sg in segs])
     return _PLACE[key]
 
 
 def _draw(img, t, t0, t1, lines, ys):
     worst, y, seg_inks = placement(t0, t1, lines, ys)
-    col = next(c for (a, b), c in seg_inks if a <= t < b + 1e-6) if seg_inks else TC.palette[0]
-    keep = TC.palette; TC.palette = (col,); TC.y = y; TC._picks = {}
-    img = TC.apply(img, t, [(t0, t1, lines)]); TC.palette = keep
+    col = INK; TC.y = y; TC._picks = {}
+    img = TC.apply(img, t, [(t0, t1, lines)])
     return img, (t0, ' / '.join(l[0] for l in lines), round(y, 2), col, round(worst, 2))
 
 
@@ -185,13 +245,18 @@ def caption(img, t):
             img, i = _draw(img, t, t0, t1, lines, np.arange(lo, hi + 1e-6, 0.04)); info.append(i)
     for t0, t1, pane, lines in SPLIT_CARDS:
         if t0 <= t < t1:
-            lo, hi = SEAM_Y[pane]; img, i = _draw(img, t, t0, t1, lines, np.linspace(lo, hi, 5)); info.append(i)
+            ys = yset(pane, lines)
+            img, i = _draw(img, t, t0, t1, lines, ys); info.append(i)
     return img, info
 
 
 def sheet():
     """one still per shot (mid-card moment), captions on, numbered, with timeline in/out and source in-point"""
     from PIL import Image, ImageDraw, ImageFont
+    for c in CARDS: placement(c[0], c[1], c[2], np.arange(*(c[3] if len(c) > 3 else (0.14, 0.78)), 0.04) if len(c) <= 3 else np.arange(c[3][0], c[3][1] + 1e-6, 0.04))
+    for t0, t1, pane, lines in SPLIT_CARDS:
+        placement(t0, t1, lines, yset(pane, lines))
+    print('exposure pulls:', {f'{k[0]}@{k[1]}': round(v, 2) for k, v in GAIN.items()})
     picks = []
     for i, (t0, t1, lay, panes) in enumerate(SHOTS):
         # show the moment a caption is fully in (or the shot middle)
@@ -199,7 +264,7 @@ def sheet():
         t = (max(t0, cand[-1][0]) + 0.6) if cand else (t0 + t1) / 2
         if lay == 'split' and any(c[2] == 'seam' for c in SPLIT_CARDS if t0 <= c[0] < t1) and not cand: t = t0 + 0.6
         t = min(t, t1 - 0.05)
-        if i == 7: t = 18.85          # both halves' cards on ($100M top, $370M bottom); VERSUS sits on the seam 18.08-18.60
+        if i == 7: t = 19.4          # both halves' cards on ($100M top, $370M bottom); VERSUS sits on the seam 18.08-18.60
         if i == 4: t = 14.4           # worm crest, not the dust
         if i == 8: t = 22.6           # past the dissolve: the staircase itself
         img = frame_at(t); img, info = caption(img, t)
@@ -207,7 +272,7 @@ def sheet():
     tw, th = 270, 480; cols = 6; rows = -(-len(picks) // cols)
     S = Image.new('RGB', (cols * (tw + 16) + 16, rows * (th + 92) + 70), (12, 12, 14)); d = ImageDraw.Draw(S)
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 12)
-    d.text((16, 18), 'DUNESDAY CLASH - contact sheet v1 (1 still per shot, captions as rendered) - 1080x1920 - 27.09 s', fill=(235, 225, 200), font=F)
+    d.text((16, 18), 'DUNESDAY CLASH - contact sheet v2 (1 still per shot, captions as rendered) - 1080x1920 - 27.09 s', fill=(235, 225, 200), font=F)
     meta = []
     for k, (n, t0, t1, t, lay, panes, img, info) in enumerate(picks):
         x = 16 + (k % cols) * (tw + 16); y = 56 + (k // cols) * (th + 92)
@@ -220,7 +285,7 @@ def sheet():
         d.text((x, y + th + 64), srcs[:46], fill=(150, 150, 150), font=f)
         meta.append(dict(shot=n, t0=t0, t1=t1, still_t=t, layout=lay, what=what, src=srcs, captions=[dict(t=c[0], text=c[1], y=c[2], ink=c[3], worst_contrast=c[4]) for c in info]))
         cv2.imwrite(f'{OUT}/sheet_shot{n:02d}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])
-    S.save(f'{OUT}/Dunesday_Clash_contact_sheet_v1.jpg', quality=92)
+    S.save(f'{OUT}/Dunesday_Clash_contact_sheet_v2.jpg', quality=92)
     json.dump(meta, open(f'{OUT}/contact_sheet_v1.json', 'w'), indent=1, default=str)
     return meta
 
