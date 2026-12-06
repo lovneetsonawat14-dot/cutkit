@@ -52,7 +52,7 @@ SHOTS = [
 ]
 
 # phrase cards = the VO words (ASR word times on the VO). lines: (text, weight, cap, tracking); set-up thin & wide, payoff heavy & tight
-SET = lambda t: (t, 500, 0.034, 0.42)
+SET = lambda t: (t, 600, 0.036, 0.40)
 PAY = lambda t, cap=0.062: (t, 800, cap, 0.02)
 CARDS = [
     (0.00, 1.30, [PAY('AVENGERS DOOMSDAY', 0.056)]),
@@ -144,9 +144,9 @@ def block_bottom(lines, y):
 
 
 INK = (242, 238, 228)       # one warm white for the whole edit (Daemon 2026-12-06: no colour switching between shots)
-TC = Card(W, H, palette=(INK,))
+TC = Card(W, H, palette=(INK,), glow_amt=0.22)
 GAIN = {}                   # per-pane exposure pull so white type holds >= 3:1 (whole shot, no bed, no edges)
-TARGET_CR, MIN_GAIN = 3.0, 0.70
+TARGET_CR, MIN_GAIN = 3.6, 1.0     # global pulls off: contrast now comes from a local, feathered exposure pull
 SEAM_Y = {'top': 'mid', 'bot': 'mid', 'seam': (0.475, 0.5), 'q': 'centre'}
 _PLACE = {}
 
@@ -228,8 +228,27 @@ def placement(t0, t1, lines, ys):
     return _PLACE[key]
 
 
+_MATTE = {}
+def local_pull(img, t, t0, t1, lines, y):
+    """grader's power window: darken the ground under the type by up to 45 %, feathered over ~140 px so there is no edge
+    to see (not a bed, not a shadow). Strength = what this frame needs for white to clear TARGET_CR, eased in/out with the card."""
+    key = (t0, t1)
+    if key not in _MATTE:
+        c = Card(W, H); c.y = y; m = c.layer(lines, 0.0) > 0.5; r, q = np.where(m.any(1))[0], np.where(m.any(0))[0]
+        box = np.zeros((H, W), np.float32); box[max(0, r[0] - 40):r[-1] + 40, max(0, q[0] - 50):q[-1] + 50] = 1
+        _MATTE[key] = (cv2.GaussianBlur(box, (0, 0), 140), m)
+    mt, m = _MATTE[key]
+    Lb = np.percentile((0.2126 * img[..., 2] + 0.7152 * img[..., 1] + 0.0722 * img[..., 0])[m], 90) / 255
+    need = ((lum_white() + 0.05) / TARGET_CR - 0.05) / max(Lb, 1e-3)
+    k = float(np.clip(1 - need, 0, 0.45))
+    al = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.25); k *= max(0.0, al)
+    if k <= 0.01: return img
+    return np.clip(img.astype(np.float32) * (1 - k * mt[..., None]), 0, 255).astype(np.uint8)
+
+
 def _draw(img, t, t0, t1, lines, ys):
     worst, y, seg_inks = placement(t0, t1, lines, ys)
+    img = local_pull(img, t, t0, t1, lines, y)
     col = INK; TC.y = y; TC._picks = {}
     img = TC.apply(img, t, [(t0, t1, lines)])
     return img, (t0, ' / '.join(l[0] for l in lines), round(y, 2), col, round(worst, 2))
@@ -272,7 +291,7 @@ def sheet():
     tw, th = 270, 480; cols = 6; rows = -(-len(picks) // cols)
     S = Image.new('RGB', (cols * (tw + 16) + 16, rows * (th + 92) + 70), (12, 12, 14)); d = ImageDraw.Draw(S)
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 12)
-    d.text((16, 18), 'DUNESDAY CLASH - contact sheet v2 (1 still per shot, captions as rendered) - 1080x1920 - 27.09 s', fill=(235, 225, 200), font=F)
+    d.text((16, 18), 'DUNESDAY CLASH - contact sheet v3 (1 still per shot, captions as rendered) - 1080x1920 - 27.09 s', fill=(235, 225, 200), font=F)
     meta = []
     for k, (n, t0, t1, t, lay, panes, img, info) in enumerate(picks):
         x = 16 + (k % cols) * (tw + 16); y = 56 + (k // cols) * (th + 92)
@@ -285,7 +304,7 @@ def sheet():
         d.text((x, y + th + 64), srcs[:46], fill=(150, 150, 150), font=f)
         meta.append(dict(shot=n, t0=t0, t1=t1, still_t=t, layout=lay, what=what, src=srcs, captions=[dict(t=c[0], text=c[1], y=c[2], ink=c[3], worst_contrast=c[4]) for c in info]))
         cv2.imwrite(f'{OUT}/sheet_shot{n:02d}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])
-    S.save(f'{OUT}/Dunesday_Clash_contact_sheet_v2.jpg', quality=92)
+    S.save(f'{OUT}/Dunesday_Clash_contact_sheet_v3.jpg', quality=92)
     json.dump(meta, open(f'{OUT}/contact_sheet_v1.json', 'w'), indent=1, default=str)
     return meta
 
@@ -293,3 +312,133 @@ def sheet():
 if __name__ == '__main__':
     if sys.argv[1] == 'sheet':
         for m in sheet(): print(m['shot'], m['what'][:40], [(c['text'][:28], c['ink'], c['worst_contrast']) for c in m['captions']])
+
+
+# ------------------------------------------------------------------ render
+A = '/home/claude/dc/aud'
+SEG = '/home/claude/dc/seg'
+from cutkit.picture import cubic_bezier
+EASE = cubic_bezier(0.33, 0.0, 0.15, 1.0)            # slow-settle ease for push-ins / split entries
+
+
+def segments():
+    """every pane segment as (key, t0, t1, pane, h, region) on the timeline"""
+    out = []
+    for i, (t0, t1, lay, panes) in enumerate(SHOTS):
+        if lay == 'full': out.append((f's{i:02d}', t0, t1, panes[0], H, None)); continue
+        for k, y0 in (('top', 0), ('bot', 960)):
+            acc = t0
+            for j, (d, p) in enumerate(panes[k]):
+                out.append((f's{i:02d}{k}{j}', acc, min(t1, acc + d), p, 960, y0)); acc += d
+    return out
+
+
+def cut_segments():
+    os.makedirs(SEG, exist_ok=True)
+    for key, a, b, p, h, _ in segments():
+        f = f'{SEG}/{key}.mp4'
+        if os.path.exists(f): continue
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{p[1]:.3f}', '-t', f'{b - a + 0.25:.3f}', '-i', src(p[0]), '-filter_complex',
+                        vf(p[0], p[2], W, h) + f',fps={FPS}', '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', f], check=True)
+
+
+class Reader:
+    def __init__(self, path): self.cap = cv2.VideoCapture(path); self.last = None
+    def next(self):
+        ok, f = self.cap.read()
+        if ok: self.last = f
+        return self.last
+
+
+def zoom(img, s):
+    if s <= 1.0005: return img
+    h, w = img.shape[:2]; ch, cw = int(h / s), int(w / s); y, x = (h - ch) // 2, (w - cw) // 2
+    return cv2.resize(img[y:y + ch, x:x + cw], (w, h), interpolation=cv2.INTER_LINEAR)
+
+
+def render_picture(path):
+    cut_segments()
+    segs = segments(); readers = {}
+    # precompute caption placement (and exposure pulls) exactly as on the approved sheet
+    for c in CARDS: placement(c[0], c[1], c[2], np.arange(*(c[3] if len(c) > 3 else (0.14, 0.78)), 0.04) if len(c) <= 3 else np.arange(c[3][0], c[3][1] + 1e-6, 0.04))
+    for t0, t1, pane, lines in SPLIT_CARDS: placement(t0, t1, lines, yset(pane, lines))
+    n = int(round(SHOTS[-1][1] * FPS))
+    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', f'{FPS}', '-i', '-',
+                           '-c:v', 'libx264', '-crf', '15', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path], stdin=subprocess.PIPE)
+    prev = None; split_in = [s[0] for s in SHOTS if s[2] == 'split']
+    for k in range(n):
+        t = k / FPS; out = np.zeros((H, W, 3), np.uint8)
+        for key, a, b, p, h, y0 in segs:
+            if not (a <= t < b): continue
+            if key not in readers: readers[key] = (Reader(f'{SEG}/{key}.mp4'), a)
+            rd, a0 = readers[key]; img = rd.next()
+            img = gain(img, p, True)
+            u = (t - a) / max(1e-3, b - a)
+            if h == H and not isinstance(p[2], list): img = zoom(img, 1.0 + 0.035 * EASE(u))            # slow push-in (heavy ease)
+            if h == 960:
+                shot_t0 = next(s[0] for s in SHOTS if s[0] <= t < s[1])
+                e = min(1.0, (t - shot_t0) / 0.45)
+                img = zoom(img, 1.0 + 0.07 * (1 - EASE(e)))                                               # panes settle in
+            if y0 is None: out[:] = img
+            else: out[y0:y0 + 960] = img
+        # soft entry into each split: 0.25 s dissolve from the outgoing frame (nothing pops)
+        for s0 in split_in:
+            if prev is not None and s0 <= t < s0 + 0.25 and s0 != 25.28:
+                if not hasattr(render_picture, 'held') or render_picture.held[0] != s0: render_picture.held = (s0, prev.copy())
+                w = EASE((t - s0) / 0.25); out = cv2.addWeighted(render_picture.held[1], 1 - w, out, w, 0)
+        pic = out.copy()
+        out, _ = caption(out, t)
+        ff.stdin.write(out.tobytes()); prev = pic if not any(s0 <= t < s0 + 0.25 for s0 in split_in) else prev
+    ff.stdin.close(); ff.wait()
+
+
+def render_mix(path):
+    import soundfile as sf
+    from cutkit.sound import Mixer, db
+    from pedalboard import HighpassFilter, Compressor, LowShelfFilter
+    total = SHOTS[-1][1]; m = Mixer(total, sfx_dir=A, pad=0.0)
+    L = lambda n: m.load(f'{A}/{n}.wav')
+    m08, m04 = m.norm(L('m08'), -20), m.norm(L('m04'), -20)
+    def seg(x, s, d): return x[m.T(s):m.T(s) + m.T(d)].copy()
+    # Marvel half: Doomsday final-trailer score, src 131.0 -> its own hush at 141.3 lands on the worm handoff
+    m.put('music', m.fade(seg(m08, 131.0 - 120, 10.80), 0.25, 0.55), 0.0, 0)
+    # Dune half: Dune 3 final-trailer score, offset so its 142.4 re-entry hits the worm cut and its 150.77 hit lands on "370"
+    off = 150.77 - 18.64 - 45.0
+    m.put('music', m.fade(seg(m04, 10.0 + off, total - 10.0), 0.35, 0.30), 10.0, 0)
+    # Doomsday score under the Cyclops half of the split ("versus 370 million"), low
+    m.put('music', m.fade(seg(m08, 155.0 - 120, 2.75), 0.5, 0.6), 18.0, -10)
+    # punctuation: hush before "December 18th" so the hit lands on clean air
+    m.dropout(23.47, dur=0.27, depth_db=-22, fall=0.05, rise=0.004)
+    # sound design (vault, measured): braam swells into the worm cut; whooshes carry each split in; sub hits on 370 and Dec 18
+    def sfx(n, peak_at, peak_t, g, a=0.0, d=None, fi=0.003, fo=0.12, hp=None):
+        x = L(n); x = x[m.T(a):m.T(a + d) if d else None]
+        if hp: x = m.hp(x, hp)
+        m.put('sfx', m.fade(m.norm(x, -20), fi, fo), peak_at - peak_t, g)
+    sfx('braam', 10.66, 0.75, -3, hp=35)
+    sfx('whoosh', 15.95, 0.57, -7); sfx('whoosh', 23.76, 0.57, -8); sfx('whoosh', 25.28, 0.57, -12)
+    sfx('subboom', 18.64, 1.0, -2); sfx('subboom', 23.76, 1.0, -1)
+    sfx('riser', 23.70, 3.5, -9, a=7.0, d=3.5, fi=1.2, fo=0.02)
+    # VO on top: HPF + gentle comp; the music ducks under speech (envelope follower, 60 ms attack / 300 ms release)
+    vo = m.fx(L('vo'), HighpassFilter(80), Compressor(threshold_db=-22, ratio=2.5, attack_ms=6, release_ms=120))
+    vo = m.norm(vo, -15); m.put('vo', vo, 0.0, 0)
+    env = np.abs(m.bus['vo']).mean(1); k = m.T(0.02); env = np.convolve(env, np.ones(k) / k, 'same')
+    act = (env > db(-38)).astype(np.float32); g = np.zeros_like(act); a_up, a_dn = 1 - np.exp(-1 / (0.06 * m.SR)), 1 - np.exp(-1 / (0.30 * m.SR))
+    for i in range(1, len(act)): g[i] = g[i - 1] + (a_up if act[i] > g[i - 1] else a_dn) * (act[i] - g[i - 1])
+    m.bus['music'] *= (1 - (1 - db(-5)) * g)[:, None]
+    G = dict(music=0, vo=2, sfx=-4)
+    r = lambda x, sel: 20 * np.log10(np.sqrt(np.mean(x[sel] ** 2)) + 1e-9)
+    sp = g > 0.9
+    print('speech-time levels dB: vo', round(r(m.bus['vo'] * db(G['vo']), sp), 1), 'music', round(r(m.bus['music'] * db(G['music']), sp), 1),
+          '| gaps: music', round(r(m.bus['music'] * db(G['music']), g < 0.1), 1))
+    mix = m.mixdown(gains=G, comp=(-12, 2.0, 15, 200))
+    from pedalboard import Limiter, Gain
+    mix = m.fx(mix, Gain(-6.0), Limiter(threshold_db=-2.0, release_ms=120))     # true headroom before the 2-pass loudnorm
+    m.write(mix, path)
+
+
+if __name__ == '__main__' and sys.argv[1] == 'render':
+    from cutkit.render import mux
+    pic, wav, out = f'{OUT}/dc_picture.mp4', f'{OUT}/dc_mix.wav', f'{OUT}/Dunesday_Clash_v3.mp4'
+    render_mix(wav)
+    if 'audio' not in sys.argv: render_picture(pic)
+    mux(pic, wav, out)

@@ -173,7 +173,7 @@ class Mixer:
 
     # ---------- mix ----------
     def mixdown(self, gains=None, comp=(-10, 2.0, 10, 150)):
-        g = dict(music=-1, vo=1, sfx=-3, amb=0, **(gains or {}))
+        g = {**dict(music=-1, vo=1, sfx=-3, amb=0), **(gains or {})}
         mix = self.bus['music'] * db(g['music']) + self.bus['vo'] * db(g['vo']) + self.bus['sfx'] * db(g['sfx'])
         mix = mix + (self.bus['amb'] if g['amb'] == 0 else self.bus['amb'] * db(g['amb']))
         if comp: mix = self.fx(mix, Compressor(threshold_db=comp[0], ratio=comp[1], attack_ms=comp[2], release_ms=comp[3]))
