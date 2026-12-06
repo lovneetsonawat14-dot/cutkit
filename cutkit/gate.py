@@ -167,7 +167,8 @@ def gate(v, out_dir=None, allow_black=(), allow_freeze=(), allow_silence=(), ocr
 
     p = probe(v); bad = []
     if (p['w'], p['h']) != (1080, 1920): bad.append(f"size {p['w']}x{p['h']}")
-    if round(p['fps']) not in (30, 60) and abs(p['fps'] - 29.97) > 0.01 and abs(p['fps'] - 59.94) > 0.01: bad.append(f"fps {p['fps']:.3f}")
+    if not any(abs(p['fps'] - f) < 0.01 for f in (23.976, 24, 25, 29.97, 30, 50, 59.94, 60)): bad.append(f"fps {p['fps']:.3f}")
+    # 23.976/24 allowed: trailer footage keeps its native cadence (forcing 30 duplicates frames = judder); platforms take it
     if p['vcodec'] != 'h264' or p['pix'] != 'yuv420p': bad.append(f"{p['vcodec']}/{p['pix']}")
     if p['acodec'] != 'aac' or p['sr'] not in (44100, 48000) or p['ch'] != 2: bad.append(f"audio {p['acodec']} {p['sr']} {p['ch']}ch")
     if not 5 <= p['dur'] <= 90: bad.append(f"duration {p['dur']:.1f}s")
