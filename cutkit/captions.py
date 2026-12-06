@@ -99,18 +99,28 @@ class TitleCard:
             g = ImageFont.truetype(self.font, max(6, int(100 * cap_px / (b[3] - b[1])))); g.set_variation_by_axes([weight]); self._f[key] = g
         return self._f[key]
 
-    def layer(self, lines, u, max_w=0.86):
+    def layer(self, lines, u, max_w=0.86, ss=4):
+        """alpha mask of the card at progress u. Jitter-free (fix 2026-12-06): the fit-to-width scale is solved ONCE at
+        the widest tracking the card will reach (u=1), so the size never changes while the tracking opens; letters are
+        placed on a 4x supersampled strip, so the slow tracking drift moves them by fractions of a pixel, not 1-px snaps."""
         W, H, s = self.W, self.H, self.s
-        L = Image.new('L', (W, H), 0); d = ImageDraw.Draw(L); y = self.y * H
+        L = np.zeros((H, W), np.float32); y = self.y * H
         for text, wt, cap, tr in lines:
-            f = self.fnt(wt, cap * s); trk = (tr + self.open_track * u) * f.size
-            wd = sum(f.getlength(c) + trk for c in text) - trk
-            if wd > max_w * W:                                  # shrink to fit the frame, keep the tracking ratio
-                k = max_w * W / wd; f = self.fnt(wt, cap * s * k); trk *= k; wd *= k
-            x = (W - wd) / 2; asc = f.getbbox('H')[1]
-            for c in text: d.text((x, y - asc), c, font=f, fill=255); x += f.getlength(c) + trk
-            y += cap * s * (1 + self.gap)
-        return np.asarray(L, np.float32) / 255
+            f = self.fnt(wt, cap * s); trk_max = (tr + self.open_track) * f.size
+            wmax = sum(f.getlength(c) + trk_max for c in text) - trk_max
+            k = min(1.0, max_w * W / wmax) if wmax > 0 else 1.0          # constant for the card's whole life
+            F = self.fnt(wt, cap * s * k * ss)                             # supersampled font
+            trk = (tr + self.open_track * u) * F.size
+            wd = sum(F.getlength(c) + trk for c in text) - trk
+            asc = F.getbbox('H')[1]; desc = F.getbbox('Hgjpq')[3]
+            hs = int(desc - asc + 4 * ss) + 2; ws = W * ss
+            strip = Image.new('L', (ws, hs), 0); d = ImageDraw.Draw(strip); x = (ws - wd) / 2
+            for c in text: d.text((x, 2 * ss - asc), c, font=F, fill=255); x += F.getlength(c) + trk
+            sm = cv2.resize(np.asarray(strip, np.float32) / 255, (W, max(1, round(hs / ss))), interpolation=cv2.INTER_AREA)
+            y0 = int(round(y - 2)); y1 = min(H, y0 + sm.shape[0])
+            if y1 > y0 >= 0: L[y0:y1] = np.maximum(L[y0:y1], sm[:y1 - y0])
+            y += cap * s * k * (1 + self.gap)
+        return L
 
     def place(self, img, lines, ys=None):
         """auto-placement: try heights, score = the worst-case (10th percentile) contrast of the best palette colour over

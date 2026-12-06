@@ -237,10 +237,16 @@ def local_pull(img, t, t0, t1, lines, y):
         c = Card(W, H); c.y = y; m = c.layer(lines, 0.0) > 0.5; r, q = np.where(m.any(1))[0], np.where(m.any(0))[0]
         box = np.zeros((H, W), np.float32); box[max(0, r[0] - 40):r[-1] + 40, max(0, q[0] - 50):q[-1] + 50] = 1
         _MATTE[key] = (cv2.GaussianBlur(box, (0, 0), 140), m)
-    mt, m = _MATTE[key]
-    Lb = np.percentile((0.2126 * img[..., 2] + 0.7152 * img[..., 1] + 0.0722 * img[..., 0])[m], 90) / 255
-    need = ((lum_white() + 0.05) / TARGET_CR - 0.05) / max(Lb, 1e-3)
-    k = float(np.clip(1 - need, 0, 0.45))
+    mt, m, kk = _MATTE[key] if len(_MATTE[key]) == 3 else (*_MATTE[key], None)
+    if kk is None:                                       # one strength per card (no per-frame flicker): the most any sampled frame needs
+        ks = []
+        for a, b in segs_of(t0, t1):
+            for x in (a + 0.06, (a + b) / 2, b - 0.06):
+                f = frame_at(min(b - 0.04, max(a, x)))
+                Lb = np.percentile((0.2126 * f[..., 2] + 0.7152 * f[..., 1] + 0.0722 * f[..., 0])[m], 90) / 255
+                ks.append(1 - ((lum_white() + 0.05) / TARGET_CR - 0.05) / max(Lb, 1e-3))
+        kk = float(np.clip(max(ks), 0, 0.45)); _MATTE[key] = (mt, m, kk)
+    k = kk
     al = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.25); k *= max(0.0, al)
     if k <= 0.01: return img
     return np.clip(img.astype(np.float32) * (1 - k * mt[..., None]), 0, 255).astype(np.uint8)
@@ -351,9 +357,10 @@ class Reader:
 
 
 def zoom(img, s):
+    """centre zoom with a float affine (sub-pixel): an integer crop would step 1 px at a time and shimmer"""
     if s <= 1.0005: return img
-    h, w = img.shape[:2]; ch, cw = int(h / s), int(w / s); y, x = (h - ch) // 2, (w - cw) // 2
-    return cv2.resize(img[y:y + ch, x:x + cw], (w, h), interpolation=cv2.INTER_LINEAR)
+    h, w = img.shape[:2]; M = np.float32([[s, 0, (1 - s) * w / 2], [0, s, (1 - s) * h / 2]])
+    return cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
 
 def render_picture(path):
