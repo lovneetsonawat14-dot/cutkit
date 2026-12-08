@@ -1,0 +1,359 @@
+{
+ "lane": "pop_culture_story",
+ "overrides": [
+  {
+   "rule": "technique",
+   "why": "warm, quirky human-interest story: grey-snap/halftone looks of the lane would cheapen it"
+  },
+  {
+   "rule": "font",
+   "why": "house kinetic caption faces (Archivo 900, cutkit.kinetic) carry the channel look across Shorts"
+  },
+  {
+   "rule": "ink",
+   "why": "hero words in Pinky pink / warm yellow: the otter's own colour is the accent"
+  },
+  {
+   "rule": "pacing",
+   "why": "VO-led story, cuts follow sentences"
+  }
+ ],
+ "captions": [
+  {
+   "t0": 0.04,
+   "t1": 0.46,
+   "text": "THIS",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 0.46,
+   "t1": 2.4,
+   "text": "FIVE-YEAR-OLD LOST HER STUFFED OTTER",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 2.4,
+   "t1": 3.62,
+   "text": "AT THE AIRPORT",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 3.62,
+   "t1": 5.25,
+   "text": "MEANWHILE THE OTTER WAS GETTING",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 7.32,
+   "t1": 9.48,
+   "text": "A MECHANIC FOUND PINKY OUTSIDE BAGGAGE",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 9.48,
+   "t1": 10.79,
+   "text": "CLAIM IN NORTH DAKOTA AND",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 10.79,
+   "t1": 12.22,
+   "text": "GAVE HER A JOB",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 12.22,
+   "t1": 13.47,
+   "text": "THE CREW POSTED PHOTOS OF",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 13.47,
+   "t1": 15.19,
+   "text": "HER HELPING WITH REPAIRS",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 15.19,
+   "t1": 16.77,
+   "text": "WHILE PINKY WAS AT WORK",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 16.77,
+   "t1": 18.36,
+   "text": "SOPHIE WAS WRITING LETTERS ASKING",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 18.36,
+   "t1": 20.07,
+   "text": "FOR HER OTTER BACK",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 20.07,
+   "t1": 22.31,
+   "text": "PINKY FINALLY CLOCKED OUT",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 22.31,
+   "t1": 24.08,
+   "text": "THE AIRPORT MAILED HER HOME",
+   "font": "Archivo 900",
+   "ink": [
+    250,
+    250,
+    250
+   ]
+  },
+  {
+   "t0": 5.54,
+   "t1": 7.05,
+   "text": "FORKLIFT",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  },
+  {
+   "t0": 5.54,
+   "t1": 7.05,
+   "text": "CERTIFIED",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  },
+  {
+   "t0": 24.09,
+   "t1": 25.73,
+   "text": "WITH",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  },
+  {
+   "t0": 24.09,
+   "t1": 25.73,
+   "text": "FREQUENT",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  },
+  {
+   "t0": 24.09,
+   "t1": 25.73,
+   "text": "FLYER",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  },
+  {
+   "t0": 24.09,
+   "t1": 25.73,
+   "text": "MILES",
+   "font": "Archivo 900 wide",
+   "ink": [
+    255,
+    246,
+    236
+   ]
+  }
+ ],
+ "source_text": [
+  {
+   "t0": 7.0,
+   "t1": 12.0,
+   "why": "Kolton's name embroidered on his hoodie, Bismarck Airport cap and truck logos (real footage)"
+  },
+  {
+   "t0": 12.9,
+   "t1": 15.0,
+   "why": "real shop/forklift labels and the Cornwell chair in the B-roll"
+  },
+  {
+   "t0": 14.9,
+   "t1": 17.3,
+   "why": "the real Bismarck Airport Facebook post is the shot"
+  },
+  {
+   "t0": 17.2,
+   "t1": 19.9,
+   "why": "Bismarck Airport sign behind Pinky in the close-up"
+  },
+  {
+   "t0": 22.2,
+   "t1": 25.733,
+   "why": "Bismarck Air Medal tail markings (real footage)"
+  }
+ ],
+ "techniques": [
+  "motion-frame-zero",
+  "colour-isolation",
+  "zoom-through",
+  "punch-cut",
+  "impact-zoomburst",
+  "text-behind-subject",
+  "whip-tilt",
+  "motivated-pan",
+  "heavy-ease-moves",
+  "word-onset-captions",
+  "type-on-reveal",
+  "type-optics",
+  "ambience-bed",
+  "vo-duck",
+  "muffle-slowmo",
+  "reverse-suck",
+  "sound-leads-picture",
+  "zero-dead-weight",
+  "film-grain"
+ ],
+ "shots": [
+  {
+   "id": "sidewalk",
+   "t0": 0.0,
+   "t1": 3.5,
+   "why": "\"lost her stuffed otter at the airport\" - alone on the curb, world grey, Pinky pink; boots walk in"
+  },
+  {
+   "id": "forkclose",
+   "t0": 3.5,
+   "t1": 5.25,
+   "why": "\"Meanwhile...\" zoom-through match cut, face to face, into Pinky on the forklift levers"
+  },
+  {
+   "id": "forkseat",
+   "t0": 5.25,
+   "t1": 7.05,
+   "why": "\"forklift certified\": punch + impact into an 8-frame freeze on the whole forklift, title behind Pinky"
+  },
+  {
+   "id": "kolton",
+   "t0": 7.05,
+   "t1": 11.95,
+   "why": "mechanic Kolton Reis; motivated move down to Pinky on \"gave her a job\""
+  },
+  {
+   "id": "weld",
+   "t0": 11.95,
+   "t1": 12.95,
+   "why": "repairs 1/3: welding"
+  },
+  {
+   "id": "forklift2",
+   "t0": 12.95,
+   "t1": 13.95,
+   "why": "repairs 2/3: on the forklift with Kolton"
+  },
+  {
+   "id": "shopchair",
+   "t0": 13.95,
+   "t1": 14.95,
+   "why": "repairs 3/3: shop chair (07 still), fast push"
+  },
+  {
+   "id": "fbpost",
+   "t0": 14.95,
+   "t1": 17.2,
+   "why": "the real Bismarck Airport post, warm and slow"
+  },
+  {
+   "id": "closeup",
+   "t0": 17.2,
+   "t1": 19.87,
+   "why": "\"Sophie was writing letters asking for her otter back\" - quiet close-up"
+  },
+  {
+   "id": "cockpit",
+   "t0": 19.87,
+   "t1": 22.3,
+   "why": "\"Pinky finally clocked out\" - zoom-through (out) into the cockpit window"
+  },
+  {
+   "id": "tail",
+   "t0": 22.3,
+   "t1": 25.733,
+   "why": "snap cut to the Air Medal tail: FREQUENT FLYER MILES behind Pinky, hard cut on \"miles\""
+  }
+ ]
+}
